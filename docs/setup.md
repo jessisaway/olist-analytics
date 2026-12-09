@@ -1,6 +1,6 @@
 # Configuração e execução no Windows
 
-Use o PowerShell na raiz do projeto e uma instalação de Python a partir da versão 3.11. A execução desta etapa foi validada com Python 3.13.17 de 64 bits. As etapas abaixo usam o executável de `.venv` diretamente. [Downloads oficiais do Python para Windows](https://www.python.org/downloads/windows/)
+Use o PowerShell na raiz do projeto e uma instalação de Python a partir da versão 3.11. A configuração local foi validada com Python 3.13.17 de 64 bits. Os comandos abaixo usam o executável de `.venv` diretamente. [Downloads oficiais do Python para Windows](https://www.python.org/downloads/windows/)
 
 ## 1. Criar o ambiente virtual
 

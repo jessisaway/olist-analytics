@@ -22,7 +22,7 @@ A verificação de presença e a leitura dos cabeçalhos são checagens executad
 
 ## Testes futuros
 
-As verificações abaixo são propostas para as próximas etapas.
+As verificações abaixo são propostas para a preparação, a modelagem e a conciliação dos dados.
 
 - **Preparação.** Validar a leitura de tipos e datas, a cobertura de campos obrigatórios e a rastreabilidade das regras de tratamento.
 - **Modelagem dimensional.** Verificar a unicidade das chaves no nível de detalhe definido para cada fato ou dimensão e a cobertura dos relacionamentos.

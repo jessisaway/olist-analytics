@@ -9,7 +9,7 @@ A checagem abrange os nove CSVs da Olist e os 52 campos de origem. As contagens 
 | Pedidos cancelados | 625 de 99.441 | Status observado. Dos cancelados, 619 estão sem data de entrega e 164 estão sem itens |
 | Pedidos indisponíveis | 609 de 99.441 | Status observado. Todos estão sem data de entrega e 603 estão sem itens |
 | Cancelados com data de entrega | 6 de 625 | Divergência a investigar entre status e eventos gravados |
-| Entregues sem data real | 8 de 96.478 | Incompletude para análises de prazo. Outros 14 entregues estão sem aprovação e dois estão sem postagem |
+| Entregues sem data real | 8 de 96.478 | Incompletude para análises de prazo. Entre os entregues, 14 estão sem aprovação e dois estão sem postagem. Um dos dois sem postagem também está sem data real de entrega |
 | Entrega anterior à compra | 0 de 96.476 pares válidos | A comparação usa as duas datas gravadas, sem impor restrição de status |
 | Postagem anterior à compra | 166 de 97.658 pares válidos | Sequência temporal a investigar |
 | Postagem anterior à aprovação | 1.359 de 97.644 pares válidos | Sinal de sequência atípica. A origem pode registrar os eventos em momentos distintos |
@@ -49,7 +49,7 @@ Frete zero pode ser compatível com a operação. A base registra o valor, e o m
 
 ## Priorização sugerida para a modelagem dimensional
 
-A criticidade é uma proposta para revisão. A prioridade é alta quando o problema pode alterar totais, a granularidade ou um indicador central. É média quando o efeito se concentra em recortes ou usos específicos, e baixa quando a análise prevista pode usar outros campos já disponíveis. Os tratamentos descritos são hipóteses para avaliação na próxima etapa.
+A criticidade é uma proposta para revisão. A prioridade é alta quando o problema pode alterar totais, a granularidade ou um indicador central. É média quando o efeito se concentra em recortes ou usos específicos, e baixa quando a análise prevista pode usar outros campos já disponíveis. Os tratamentos descritos são hipóteses para avaliação durante a preparação dos dados e a modelagem dimensional.
 
 | Problema observado | Criticidade sugerida | Impacto analítico | Possível tratamento a avaliar |
 | --- | --- | --- | --- |
@@ -62,15 +62,15 @@ A criticidade é uma proposta para revisão. A prioridade é alta quando o probl
 | Fretes, pagamentos, parcelas e pesos zerados | Média | Zeros afetam comparações e podem inviabilizar razões que usam esses campos como denominador | Sinalizar os casos e avaliar o contexto antes de usá-los em cada indicador |
 | Título ou mensagem de avaliação ausente | Baixa para indicadores baseados na nota | A ausência reduz a cobertura de análises de texto. A nota está disponível em todas as avaliações da amostra | Acompanhar a cobertura dos comentários caso haja uma análise textual |
 
-## Alternativas para a próxima etapa
+## Alternativas para preparação e modelagem
 
 | Tema | Alternativas e efeito esperado |
 | --- | --- |
-| Atraso | Avaliar dia de calendário ou horário gravado. Entre os mesmos 96.470 pedidos elegíveis, a taxa é 6,77% pelo dia e 8,11% pelo horário. O cenário por dia que exclui as sequências temporais sinalizadas no notebook tem 96.447 pedidos elegíveis. Sinalizar as ocorrências e publicar a cobertura são alternativas para documentar o critério |
+| Atraso | Avaliar dia de calendário ou horário gravado. Entre os mesmos 96.470 pedidos elegíveis, a taxa é 6,77% pelo dia e 8,11% pelo horário. O cenário por dia que exclui as inconsistências temporais testadas no notebook tem 96.447 pedidos elegíveis. Sinalizar as ocorrências e publicar a cobertura são alternativas para documentar o critério |
 | Status e valores monetários | Manter o status original para volumes. Definir separadamente a população para indicadores realizados e investigar pagamento ausente, zeros e status divergentes antes de conciliar valores |
 | Categorias | Expor “sem categoria” como grupo analítico temporário. Para categorias preenchidas sem tradução, manter o nome de origem ou aprovar um mapeamento separado e versionado |
 | Avaliações | Manter todas as respostas em distribuições por avaliação. Para métricas por pedido, comparar primeira resposta, última resposta e agregação, com regra de desempate explícita |
 | Geolocalização | Para agregados por UF, priorizar a UF de cadastro. Para coordenadas, comparar seleção por frequência e ponto representativo após triagem. Validar prefixos ambíguos e coordenadas suspeitas com referência externa antes de definir um padrão |
 | Duplicatas e extremos | Registrar sinalizações e preservar a rastreabilidade. Avaliar deduplicação apenas na referência derivada, conforme o uso. Avaliar valores extremos com critérios de negócio e documentar eventual exclusão de um indicador |
 
-As alternativas acima permanecem abertas. Nesta etapa, os cálculos usam os dados de origem e vistas auxiliares em memória.
+As alternativas acima permanecem abertas. Na análise exploratória, os cálculos usam os dados de origem e vistas auxiliares em memória.
