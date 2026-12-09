@@ -2,7 +2,7 @@
 
 Acompanhar o desempenho do e-commerce exige saber como os pedidos evoluem, com que frequência as entregas atrasam e como as notas variam nesses casos. A análise precisa considerar datas ausentes e as diferentes granularidades de pedidos, itens, pagamentos e avaliações.
 
-Olist Analytics é um projeto de portfólio em Análise de Dados e BI cujo objetivo é construir uma base confiável para indicadores de desempenho comercial e experiência de compra. A etapa exploratória concluída documenta a cobertura dos dados, compara critérios de atraso e verifica o risco de duplicar valores em junções.
+Olist Analytics é um projeto de portfólio em Análise de Dados e BI cujo objetivo é construir uma base confiável para indicadores de desempenho comercial e experiência de compra. A análise exploratória documenta a cobertura dos dados, compara critérios de atraso e verifica o risco de duplicar valores em junções.
 
 ## Sumário
 
@@ -37,7 +37,7 @@ As evidências, limitações e perguntas para aprofundamento estão no [relatór
 
 ## 3. Dashboard
 
-**Planejado.** O protótipo será desenvolvido no Figma e o relatório no Power BI Desktop. A proposta é acompanhar o volume e o status dos pedidos, comparar categorias e regiões e explorar a relação entre pontualidade e notas. O modelo dimensional e as medidas DAX serão desenvolvidos nas próximas etapas.
+**Planejado.** O protótipo será desenvolvido no Figma e o relatório no Power BI Desktop. A proposta é acompanhar o volume e o status dos pedidos, comparar categorias e regiões e explorar a relação entre pontualidade e notas. O modelo dimensional e as medidas DAX estão planejados.
 
 ## 4. Arquitetura e metodologia
 
@@ -75,12 +75,12 @@ Abra `notebooks/01_data_profiling.ipynb` e execute as células em ordem com o am
 
 ## 7. Status da implementação
 
-| Etapa | Status | Entrega |
+| Área | Status | Entrega |
 | --- | --- | --- |
-| 1. Estrutura e ambiente | Concluída | Dependências, diretórios, checagem dos CSVs e teste automatizado |
-| 2. Exploração e qualidade | Concluída | Notebook executado, dicionário de dados, relacionamentos e relatórios |
-| 3. Preparação e modelagem dimensional | Planejada | Regras de tratamento, saídas em Parquet e modelo dimensional |
-| 4. Dashboard e comunicação dos resultados | Planejada | Protótipo no Figma, medidas DAX e relatório no Power BI |
+| Estrutura e ambiente | Concluída | Dependências, diretórios, checagem dos CSVs e teste automatizado |
+| Exploração e qualidade | Concluída | Notebook executado, dicionário de dados, relacionamentos e relatórios |
+| Preparação e modelagem dimensional | Planejada | Regras de tratamento, saídas em Parquet e modelo dimensional |
+| Dashboard e comunicação dos resultados | Planejada | Protótipo no Figma, medidas DAX e relatório no Power BI |
 
 ## 8. Documentação
 
@@ -89,7 +89,7 @@ Abra `notebooks/01_data_profiling.ipynb` e execute as células em ordem com o am
 | [Guia de configuração e execução](docs/setup.md) | Ambiente Python, CSVs, notebook e testes no PowerShell |
 | [Verificação dos arquivos](src/validation/check_raw_files.py) | Presença dos nove CSVs esperados |
 | [Leitura dos cabeçalhos](src/ingestion/read_raw_headers.py) | Leitura com Pandas e listagem das colunas por arquivo |
-| [Notebook de exploração](notebooks/01_data_profiling.ipynb) | Código, tabelas e gráficos da etapa exploratória |
+| [Notebook de exploração](notebooks/01_data_profiling.ipynb) | Código, tabelas e gráficos da análise exploratória |
 | [Dicionário de dados](docs/data_dictionary.md) | Campos, tipos lógicos e significado das colunas |
 | [Relacionamentos e granularidade](docs/source_relationships.md) | Chaves, cardinalidades, cobertura e riscos em junções |
 | [Relatório de qualidade](reports/data_quality_report.md) | Ocorrências verificadas e alternativas de tratamento |
