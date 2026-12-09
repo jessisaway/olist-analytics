@@ -43,10 +43,20 @@ O primeiro comando confere a presença dos arquivos. O segundo lê os cabeçalho
 
 No JupyterLab, abra o notebook e execute todas as células em ordem usando o ambiente do projeto. As saídas são tabelas e gráficos agregados. [Notebook de exploração](../notebooks/01_data_profiling.ipynb)
 
-## 4. Executar os testes
+## 4. Gerar os arquivos modelados
+
+```powershell
+.\.venv\Scripts\python.exe -m src.modeling.build_model
+```
+
+O comando lê os CSVs e gera oito arquivos em `data/processed/model/`. O DuckDB roda em memória. A saída do comando mostra as contagens de cada tabela e os totais reconciliados de preço, frete e pagamentos. Uma falha de leitura ou validação preserva a publicação anterior.
+
+A reexecução substitui os oito arquivos como conjunto. Mantenha essa pasta reservada aos Parquets gerados. Se houver interrupção do processo durante a publicação, verifique se nenhuma execução está ativa antes de liberar o bloqueio `data/processed/.model.lock`. Caso exista `.model.previous` e a pasta `model` esteja ausente, renomeie a cópia anterior para `model` antes de reexecutar. [Modelo dimensional](data_model.md)
+
+## 5. Executar os testes
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-O teste automatizado verifica como o script sinaliza a ausência dos CSVs. Os comandos da seção 2 verificam os arquivos reais da cópia local. [Guia de testes](../tests/README.md)
+A suíte verifica a ausência de CSVs e executa os testes do modelo sobre a base original. Os casos de integração geram Parquets em uma pasta temporária. [Guia de testes](../tests/README.md)
