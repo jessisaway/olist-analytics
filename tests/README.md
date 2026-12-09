@@ -8,6 +8,8 @@ O resultado esperado é que a função `main()` da checagem retorne `1` e exiba 
 
 `ModelBuildTest` usa a amostra original para conferir tipos, chaves, vínculos e linhas preservadas pelo fluxo. Compara valores até o centavo, reproduz a multiplicação em uma junção direta e comprova a conciliação ao agregar cada fato por pedido. Também testa a rejeição de chaves e referências inválidas, a igualdade dos hashes após reprocessar e a preservação da última saída quando uma entrada está indisponível. [Código dos testes de modelagem](test_build_model.py)
 
+`ModelValidationTest` usa pequenas tabelas em memória para verificar os formatos numéricos aceitos, a rejeição de valores monetários fora da escala e a rejeição de chaves nulas ou duplicadas. A integração também confere os rótulos e a ordenação de todos os dias exportados. [Testes dos contratos](test_validate_model.py)
+
 ## Como executar
 
 No PowerShell, a partir da raiz do projeto, execute a suíte com o ambiente virtual configurado. [Guia de configuração](../docs/setup.md)
@@ -16,7 +18,7 @@ No PowerShell, a partir da raiz do projeto, execute a suíte com o ambiente virt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Com os nove CSVs disponíveis, a suíte executa cinco testes. Se faltar algum CSV, o teste de presença roda e a integração informa `skipped`. Os testes de modelagem escrevem em diretório temporário e conferem os hashes dos arquivos de origem.
+Com os nove CSVs disponíveis, a suíte executa dez testes. Se faltar algum CSV, os testes independentes da base são executados e a integração informa `skipped`. Os testes de modelagem escrevem em diretório temporário e conferem os hashes dos arquivos de origem.
 
 ## Checagens com os arquivos reais
 

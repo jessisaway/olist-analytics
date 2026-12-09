@@ -41,6 +41,6 @@ Os **103.886 pagamentos** correspondem a **99.440 pedidos**. Um pedido marcado c
 | Respostas repetidas por pedido | O fato conserva as 814 ocorrências excedentes de `review_id` e as 99.224 linhas de avaliação. A chave composta diferencia as respostas. Um indicador por pedido exige regra de consolidação |
 | Cobertura temporal | Os períodos de baixa cobertura permanecem disponíveis para inspeção. O volume observado nas extremidades é evidência insuficiente para inferir queda real nas vendas |
 
-Os arquivos são reproduzíveis com a mesma entrada. Na suíte local, uma nova execução produziu os mesmos SHA-256 dos oito Parquets dentro do ambiente testado. Uma tentativa com os CSVs ausentes preservou a publicação anterior, e os hashes dos nove CSVs permaneceram iguais. [Como executar e reproduzir](../docs/setup.md)
+Os testes verificaram os rótulos em português e a chave de ordenação mensal dos 1.827 dias. Os arquivos são reproduzíveis com a mesma entrada. Na suíte local, uma nova execução produziu os mesmos SHA-256 dos oito Parquets dentro do ambiente testado. Uma tentativa com os CSVs ausentes preservou a publicação anterior, e os hashes dos nove CSVs permaneceram iguais. [Como executar e reproduzir](../docs/setup.md)
 
 [Modelo dimensional](../docs/data_model.md) · [Regras de transformação](../docs/transformation_rules.md)

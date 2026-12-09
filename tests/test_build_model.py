@@ -81,6 +81,35 @@ class ModelBuildTest(TestCase):
                 0,
             )
 
+    def test_rotulos_e_ordenacao_do_calendario(self) -> None:
+        months = (
+            "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+            "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+        )
+        weekdays = (
+            "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+            "sexta-feira", "sábado", "domingo",
+        )
+        with duckdb.connect(":memory:") as connection:
+            rows = connection.execute(
+                """
+                SELECT date_key, month_name_pt, month_short_pt, year_month_label,
+                       year_month_key, weekday_name_pt
+                FROM read_parquet(?) ORDER BY date_key
+                """,
+                [str(self.output_dir / "dim_date.parquet")],
+            ).fetchall()
+
+        for day, *attributes in rows:
+            month = months[day.month - 1]
+            short_month = month[:3]
+            with self.subTest(day=day):
+                self.assertEqual(
+                    attributes,
+                    [month, short_month, f"{short_month}/{day.year:04d}",
+                     day.year * 100 + day.month, weekdays[day.isoweekday() - 1]],
+                )
+
     def test_contrato_rejeita_chave_repetida_e_referencia_ausente(self) -> None:
         with duckdb.connect(":memory:") as connection:
             connection.read_parquet(str(self.output_dir / "dim_customer.parquet")).create_view("customers")

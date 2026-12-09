@@ -108,7 +108,15 @@ SELECT
         WHEN day >= DATE '2016-09-01' AND day < DATE '2017-01-01'
           OR day >= DATE '2018-09-01' AND day < DATE '2018-11-01' THEN 'baixa_cobertura_observada'
         ELSE 'na_janela_observada'
-    END AS purchase_coverage
+    END AS purchase_coverage,
+    -- Rótulos fixos em PT-BR, indexados pelo mês e pelo dia ISO da semana.
+    (['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+      'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'])[month(day)] AS month_name_pt,
+    left(month_name_pt, 3) AS month_short_pt,
+    printf('%s/%04d', month_short_pt, year(day)) AS year_month_label,
+    (year(day) * 100 + month(day))::INTEGER AS year_month_key,
+    (['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira',
+      'sexta-feira', 'sábado', 'domingo'])[isodow(day)] AS weekday_name_pt
 FROM calendar_bounds
 CROSS JOIN purchase_months
 CROSS JOIN LATERAL generate_series(first_day, last_day, INTERVAL '1 day') AS calendar(day);

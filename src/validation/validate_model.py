@@ -33,7 +33,8 @@ EVENT_DATE_KEYS = {
 
 EXTRA_COLUMNS = {
     "dim_date": ("date_key", "year", "quarter", "month", "day_of_month", "iso_weekday",
-                 "month_start", "purchase_coverage"),
+                 "month_start", "purchase_coverage", "month_name_pt", "month_short_pt",
+                 "year_month_label", "year_month_key", "weekday_name_pt"),
     "dim_customer": ("has_geolocation_prefix", "has_geolocation_state_match"),
     "dim_product": ("category_label_pt", "product_category_name_english", "category_translation_status"),
     "dim_seller": ("has_geolocation_prefix", "has_geolocation_state_match"),
@@ -56,7 +57,7 @@ TYPES = {
     "DECIMAL(18,2)": ("price", "freight_value", "payment_value"),
     "DECIMAL(18,4)": ("product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"),
     "INTEGER": ("order_item_id", "payment_sequential", "payment_installments", "review_score",
-                "product_name_length", "product_description_length", "product_photos_qty"),
+                "product_name_length", "product_description_length", "product_photos_qty", "year_month_key"),
     "SMALLINT": ("year",),
     "TINYINT": ("quarter", "month", "day_of_month", "iso_weekday"),
     "BOOLEAN": ("has_geolocation_prefix", "has_geolocation_state_match", "approval_before_purchase",

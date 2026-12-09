@@ -20,11 +20,17 @@ erDiagram
 
 O lado único é a chave da dimensão. Use filtro unidirecional da dimensão para o fato. A amostra tem um pedido por `customer_id`. O desenho aceita um ou mais pedidos por registro de cliente e preserva o mesmo sentido de filtro nos quatro fatos. O `order_id` é uma chave degenerada para contagem, inspeção e reconciliação. Os vínculos de linhagem entre os fatos e os pedidos são verificados na geração dos arquivos.
 
+### Alcance dos filtros
+
+- Produto e vendedor filtram diretamente apenas `fct_order_items`.
+- Um filtro em `fct_orders.order_status` fica restrito ao fato de pedidos. Ele não é propagado automaticamente para itens, pagamentos ou avaliações.
+- Indicadores que cruzam fatos precisam de regras explícitas na camada analítica. Por exemplo, calcular pagamentos de pedidos entregues exige definir a população pelo status e aplicar o conjunto de `order_id` elegíveis ao fato de pagamentos.
+
 ## Dimensões
 
 | Tabela | Granularidade e chave | Atributos e finalidade | Limitações |
 | --- | --- | --- | --- |
-| `dim_date` | Um dia por `date_key` | Ano, trimestre, mês, dia do mês, dia ISO da semana, início do mês e marcador de cobertura da amostra. Calendário contínuo pelos anos completos dos eventos exportados | A presença do dia no calendário indica disponibilidade para relacionamento. A cobertura de compras é descrita em campo próprio |
+| `dim_date` | Um dia por `date_key` | Ano, trimestre, mês, dia do mês, dia ISO da semana, início do mês, rótulos em português, chave de ordenação mensal e marcador de cobertura da amostra. Calendário contínuo pelos anos completos dos eventos exportados | A presença do dia no calendário indica disponibilidade para relacionamento. A cobertura de compras é descrita em campo próprio |
 | `dim_customer` | Um registro de cadastro por `customer_id` | `customer_unique_id` para recorrência. Cidade, UF e prefixo de CEP do cadastro associado à compra, com sinalizações de cobertura geográfica | A mesma identidade persistente pode aparecer em vários registros e UFs |
 | `dim_product` | Um produto por `product_id` | Categoria original, rótulo em português, tradução disponível, estado da tradução, comprimentos dos textos, fotos, peso e dimensões | Categoria e atributos físicos podem faltar. Parte das categorias preenchidas carece de tradução oficial |
 | `dim_seller` | Um vendedor por `seller_id` | Cidade, UF e prefixo do cadastro, com sinalizações de cobertura geográfica | O endereço registrado descreve o vendedor. A localização de cada expedição exigiria outro dado |
@@ -41,6 +47,8 @@ O lado único é a chave da dimensão. Use filtro unidirecional da dimensão par
 As tabelas filho recebem do pedido apenas `customer_id` e o dia da compra. O contexto de produto e vendedor fica no fato de itens. Atribuir pagamentos ou avaliações por categoria ou vendedor exigiria regras adicionais de atribuição, especialmente para pedidos com múltiplos itens e vendedores. Para conciliar fatos em SQL no nível do pedido, agregue cada origem por `order_id` antes de juntar.
 
 ## Papéis do calendário
+
+Os rótulos usam grafias fixas em português brasileiro, independentes da configuração regional. Ordene `month_name_pt` (`março`) e `month_short_pt` (`mar`) por `month`, `year_month_label` (`mar/2018`) pela chave inteira `year_month_key` (`201803`) e `weekday_name_pt` (`segunda-feira`) por `iso_weekday`.
 
 A relação principal compartilhada usa `purchase_date` → `dim_date.date_key`. Nos pagamentos, é a data da compra associada. O CSV de pagamentos carece de timestamp da transação.
 
