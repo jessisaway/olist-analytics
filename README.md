@@ -2,7 +2,7 @@
 
 Acompanhar o desempenho do e-commerce exige saber como os pedidos evoluem, com que frequência as entregas atrasam e como as notas variam nesses casos. A análise precisa considerar datas ausentes e as diferentes granularidades de pedidos, itens, pagamentos e avaliações.
 
-Olist Analytics é um projeto de portfólio em Análise de Dados e BI cujo objetivo é construir uma base confiável para indicadores de desempenho comercial e experiência de compra. A análise exploratória documenta a cobertura dos dados, compara critérios de atraso e verifica o risco de duplicar valores em junções.
+Olist Analytics é um projeto de portfólio em Análise de Dados e BI cujo objetivo é construir uma base confiável para indicadores de desempenho comercial e experiência de compra. A análise explora a cobertura dos dados e compara critérios de atraso. O modelo dimensional mantém pedidos, itens, pagamentos e avaliações em tabelas separadas, permitindo analisar os totais na granularidade em que foram registrados.
 
 ## Sumário
 
@@ -31,47 +31,49 @@ O recorte contém 99.441 pedidos com compras entre setembro de 2016 e outubro de
 | Categorias | Cama, mesa e banho liderou em volume, com 11.115 dos 112.650 itens (9,87%). |
 | Atraso | Entre 96.470 pedidos entregues com datas válidas, 6.534 chegaram após o dia previsto (6,77%). Pelo horário gravado, foram 7.826 atrasos (8,11%) no mesmo grupo. |
 | Avaliações | Notas 1 ou 2 representaram 62,41% das 6.409 linhas de avaliação com nota ligadas a pedidos elegíveis atrasados e 9,28% das 89.944 ligadas a entregas elegíveis no prazo ou antes. A diferença descreve uma associação na amostra. |
-| Granularidade | Em um teste, unir itens, pagamentos e avaliações diretamente por pedido inflou em 28,55% a soma dos pagamentos pela repetição de linhas. |
+| Granularidade | A junção direta por pedido inflou em 28,55% a soma dos pagamentos. No modelo dimensional, preço, frete e pagamentos foram reconciliados com a origem até o centavo. |
 
-As evidências, limitações e perguntas para aprofundamento estão no [relatório de descobertas](reports/eda_findings.md).
+[Descobertas da exploração](reports/eda_findings.md) · [Validação do modelo](reports/model_validation_report.md)
 
 ## 3. Dashboard
 
-**Planejado.** O protótipo será desenvolvido no Figma e o relatório no Power BI Desktop. A proposta é acompanhar o volume e o status dos pedidos, comparar categorias e regiões e explorar a relação entre pontualidade e notas. O modelo dimensional e as medidas DAX estão planejados.
+**Planejado.** O protótipo será desenvolvido no Figma e o relatório no Power BI Desktop. A proposta é acompanhar o volume e o status dos pedidos, comparar categorias e regiões e explorar a relação entre pontualidade e notas. O modelo dimensional em Parquet fornece as tabelas para a futura configuração do modelo semântico e das medidas DAX.
 
 ## 4. Arquitetura e metodologia
 
-O fluxo atual roda localmente, desde a leitura dos CSVs até a validação dos resultados documentados.
+A exploração e a geração do modelo rodam localmente a partir dos nove CSVs originais.
 
 ```mermaid
 flowchart LR
     A["CSVs originais em data/raw/"] --> B["Checagem de arquivos e cabeçalhos"]
-    A --> C["Notebook de exploração e qualidade"]
-    C --> D["Relatórios e documentação"]
+    B --> C["Notebook de exploração e qualidade"]
+    B --> D["Tipagem e modelagem em DuckDB/SQL"]
+    D --> E["Validação e reconciliação"]
+    E --> F["Fatos e dimensões em Parquet"]
 ```
 
-O Pandas faz o perfil das tabelas e examina nulos, duplicatas, chaves, distribuições e cobertura temporal. O notebook mede a correspondência nos dois sentidos entre as tabelas e usa SQL no DuckDB para conferir o efeito das junções. As comparações por status, prazo e avaliação têm denominadores explícitos. Os CSVs originais permanecem em `data/raw/`.
+O notebook mede a qualidade e a cobertura da origem. O fluxo de modelagem valida as chaves e os valores, mantém os quatro fatos separados e relê os Parquets antes da publicação local. As dimensões compartilhadas de cliente e calendário permitem comparar os fatos por recortes comuns. Produto e vendedor descrevem os itens. [Modelo dimensional](docs/data_model.md)
 
 ## 5. Tecnologias
 
 | Tecnologia | Uso no projeto | Status |
 | --- | --- | --- |
 | Python 3.11+, Pandas, JupyterLab e Matplotlib | Leitura, análise exploratória e visualizações | Em uso |
-| DuckDB e SQL | Consultas locais e conferência das junções | Em uso |
+| DuckDB e SQL | Tipagem, modelagem local e reconciliação | Em uso |
 | Git e GitHub | Versionamento e revisão das entregas | Em uso |
-| PyArrow e Parquet | Armazenamento local das saídas preparadas | Uso planejado |
+| Parquet | Armazenamento local das tabelas fato e dimensão | Em uso |
 | Figma | Prototipação visual do dashboard | Planejado |
 | Power BI Desktop e DAX | Modelo semântico, indicadores e dashboard | Planejado |
 
 ## 6. Como configurar e executar
 
-No PowerShell, a partir da raiz do projeto, prepare um ambiente virtual com Python 3.11 ou superior, instale as dependências de `requirements.txt` e extraia os nove CSVs em `data/raw/`. Em seguida, inicie o JupyterLab.
+No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Python 3.11 ou superior, instale `requirements.txt` e extraia os nove CSVs em `data/raw/`. Gere os oito Parquets validados em `data/processed/model/`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab
+.\.venv\Scripts\python.exe -m src.modeling.build_model
 ```
 
-Abra `notebooks/01_data_profiling.ipynb` e execute as células em ordem com o ambiente do projeto. Para os comandos de instalação e checagem dos CSVs, consulte o [guia de configuração e execução](docs/setup.md). Para executar a suíte automatizada, consulte o [guia de testes](tests/README.md).
+[Configuração, execução e reprodução do notebook](docs/setup.md) · [Testes automatizados](tests/README.md)
 
 ## 7. Status da implementação
 
@@ -79,7 +81,7 @@ Abra `notebooks/01_data_profiling.ipynb` e execute as células em ordem com o am
 | --- | --- | --- |
 | Estrutura e ambiente | Concluída | Dependências, diretórios, checagem dos CSVs e teste automatizado |
 | Exploração e qualidade | Concluída | Notebook executado, dicionário de dados, relacionamentos e relatórios |
-| Preparação e modelagem dimensional | Planejada | Regras de tratamento, saídas em Parquet e modelo dimensional |
+| Preparação e modelagem dimensional | Concluída | Fluxo reproduzível, oito Parquets e reconciliação dos totais |
 | Dashboard e comunicação dos resultados | Planejada | Protótipo no Figma, medidas DAX e relatório no Power BI |
 
 ## 8. Documentação
@@ -94,17 +96,20 @@ Abra `notebooks/01_data_profiling.ipynb` e execute as células em ordem com o am
 | [Relacionamentos e granularidade](docs/source_relationships.md) | Chaves, cardinalidades, cobertura e riscos em junções |
 | [Relatório de qualidade](reports/data_quality_report.md) | Ocorrências verificadas e alternativas de tratamento |
 | [Relatório de descobertas](reports/eda_findings.md) | Perguntas de negócio, evidências, interpretações e limitações |
+| [Modelo dimensional](docs/data_model.md) | Fatos, dimensões, relacionamentos e papéis de data |
+| [Regras de transformação](docs/transformation_rules.md) | Tipagem, sinais de qualidade e decisões de tratamento |
+| [Validação do modelo](reports/model_validation_report.md) | Cobertura, integridade e reconciliação monetária |
 | [Guia de testes](tests/README.md) | Execução e inclusão de testes automatizados |
 
 ## Estrutura do repositório
 
 ```text
 olist-analytics/
-├── data/              # CSVs locais em raw/ e áreas reservadas em interim/ e processed/
+├── data/              # CSVs locais em raw/ e Parquets em processed/model/
 ├── notebooks/         # Notebook de exploração e qualidade
-├── src/               # Checagens de entrada e áreas reservadas para limpeza e modelagem
-├── sql/               # Área reservada para scripts SQL
-├── tests/             # Teste automatizado e guia
+├── src/               # Leitura, execução e validação do processamento
+├── sql/               # Tipagem e modelagem dimensional
+├── tests/             # Testes automatizados e guia
 ├── docs/              # Configuração, dicionário e relacionamentos
 │   └── figma/         # Área reservada para o protótipo
 ├── powerbi/           # Área reservada para o relatório
