@@ -35,7 +35,7 @@ O recorte contém 99.441 pedidos com compras entre setembro de 2016 e outubro de
 | Avaliações | Notas 1 ou 2 representaram 62,41% das respostas associadas a entregas atrasadas e 9,27% das ligadas a entregas no prazo ou antes. A diferença descreve uma associação na amostra. |
 | Granularidade | A junção direta por pedido inflou em 28,55% a soma dos pagamentos. No modelo dimensional, preço, frete e pagamentos foram reconciliados com a origem até o centavo. |
 
-Os critérios recomendados estão sujeitos à aprovação de negócio. A comparação temporal preserva os períodos de baixa cobertura e usa meses mais comparáveis. Os valores registrados carecem de componentes contábeis de receita líquida ou margem. [Análise de negócio](reports/business_analysis_report.md) · [Regras e critérios](docs/business_rules.md) · [Validação dos indicadores](reports/kpi_validation_report.md)
+Os critérios de negócio estão aprovados. A comparação temporal usa a janela de janeiro de 2017 a agosto de 2018 e o histórico completo permanece disponível, incluindo os períodos de baixa cobertura. Os valores registrados carecem de componentes contábeis de receita líquida ou margem. [Análise de negócio](reports/business_analysis_report.md) · [Regras e critérios](docs/business_rules.md) · [Validação dos indicadores](reports/kpi_validation_report.md)
 
 ## 3. Dashboard
 

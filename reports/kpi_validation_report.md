@@ -1,6 +1,6 @@
 # Validação dos indicadores
 
-As consultas foram executadas em DuckDB sobre os oito Parquets, com chaves e vínculos conferidos antes das junções. A validade técnica dos cálculos foi verificada na amostra histórica completa. A escolha final das populações e critérios permanece sujeita à aprovação. [Regras de negócio](../docs/business_rules.md)
+As consultas foram executadas em DuckDB sobre os oito Parquets, com chaves e vínculos conferidos antes das junções. A validade técnica dos cálculos foi verificada na amostra histórica completa. As populações e os critérios de negócio estão aprovados. [Regras de negócio](../docs/business_rules.md)
 
 ## Base completa e população entregue
 
@@ -35,6 +35,6 @@ As 13 verificações retornaram verdadeiro em `kpi_validation`. A junção diret
 
 Os testes unitários usam pequenas tabelas em memória para testar categorias sobrepostas, itens e pagamentos repetidos em valor, avaliações múltiplas e empate temporal, recompra, data real ausente, atraso por timestamp no mesmo dia, período sem registros e denominador zero. As verificações de integração conferem os resultados reais e a consistência de reexecução das consultas (tolerância numérica para razões em ponto flutuante. somas monetárias exatas).
 
-Os 16 testes (seis analíticos e dez da camada dimensional e de entrada) passaram. A execução completa preservou os hashes SHA-256 dos nove CSVs e dos oito Parquets modelados. As consultas foram repetidas com os mesmos resultados na precisão definida pelos testes. Os dados analíticos da documentação são sustentados pelas consultas reais. O comando de execução imprime os resultados agregados por seção e valida os contratos antes de apresentar a saída. [Guia de execução](../docs/setup.md) · [Testes](../tests/README.md)
+Os 16 testes (seis analíticos e dez da camada dimensional e de entrada) passaram. A execução completa preservou os hashes SHA-256 dos nove CSVs e dos oito Parquets modelados. A execução com os critérios aprovados confirmou os resultados das 20 seções, as 13 verificações SQL e as referências de negócio na precisão definida pelos testes. Os 41 contratos foram conferidos quanto à identificação e às referências da documentação. Os dados analíticos da documentação são sustentados pelas consultas reais. O comando de execução imprime os resultados agregados por seção e valida os contratos antes de apresentar a saída. [Guia de execução](../docs/setup.md) · [Testes](../tests/README.md)
 
-As limitações de cobertura temporal, elegibilidade, notas e filtros estão documentadas no [catálogo](../docs/kpi_dictionary.md) e nas [regras](../docs/business_rules.md). A aprovação do contrato de negócio precede a futura definição das medidas no Power BI.
+As limitações de cobertura temporal, elegibilidade, notas e filtros estão documentadas no [catálogo](../docs/kpi_dictionary.md) e nas [regras](../docs/business_rules.md). Os contratos aprovados fundamentam a futura definição das medidas no Power BI.

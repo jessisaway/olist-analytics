@@ -1,6 +1,6 @@
 # Análise de negócio da Olist
 
-Os resultados usam os oito Parquets do modelo dimensional, com compras entre 04/09/2016 e 17/10/2018. Valor vendido, recorrência, atraso e satisfação seguem os critérios recomendados, ainda sujeitos à aprovação de negócio. Os recortes temporais e universos de cálculo são indicados abaixo. [Regras de negócio](../docs/business_rules.md)
+Os resultados usam os oito Parquets do modelo dimensional, com compras entre 04/09/2016 e 17/10/2018. Valor vendido, recorrência, atraso e satisfação seguem os critérios de negócio aprovados. Os recortes temporais e universos de cálculo são indicados abaixo. [Regras de negócio](../docs/business_rules.md)
 
 ## Visão executiva
 
@@ -86,7 +86,7 @@ Consultas de referência. [customer_summary e customer_frequency](../sql/analyti
 
 ### 6. Qual é a frequência de atrasos e a distribuição de prazos?
 
-Entre 96.478 entregues, 96.447 são classificáveis segundo a regra provisória (8 sem datas suficientes e 23 com inconsistência temporal). Dos classificáveis, 88.621 chegaram antes do dia previsto, 1.292 no dia e 6.534 depois. Assim, 93,23% chegaram no prazo ou antes e 6,77% atrasaram. O prazo médio é de 12,50 dias, a mediana é 10 e o P95 é 29. Entre atrasados, a média de atraso é 10,62 dias e a mediana é 7.
+Entre 96.478 entregues, 96.447 são classificáveis segundo a regra aprovada (8 sem datas suficientes e 23 com inconsistência temporal). Dos classificáveis, 88.621 chegaram antes do dia previsto, 1.292 no dia e 6.534 depois. Assim, 93,23% chegaram no prazo ou antes e 6,77% atrasaram. O prazo médio é de 12,50 dias, a mediana é 10 e o P95 é 29. Entre atrasados, a média de atraso é 10,62 dias e a mediana é 7.
 
 Comparar timestamps na mesma população amplia os atrasos para 7.826 (8,11%), diferença de 1,34 ponto percentual. O cenário que exclui os seis sinais temporais dos pedidos produz 6.510 atrasos em 95.097 elegíveis (6,85%).
 
@@ -122,9 +122,15 @@ Consultas de referência. [satisfaction_summary, review_distribution e satisfact
 | RJ | 12.349 | 1.495 | 12,11% |
 | SP | 40.480 | 1.820 | 4,50% |
 
-AL tem a maior taxa entre estados com pelo menos 100 elegíveis. RJ concentra 22,88% dos atrasos e 13,31% do valor vendido dos produtos. SP tem volume de atrasos maior, mas taxa menor. Entre categorias, beleza e saúde (9,33% do valor vendido) apresenta 649 atrasos em 8.645 pedidos classificáveis que contêm a categoria (7,51%). Cama, mesa e banho tem 689 em 9.269 (7,43%), e móveis de escritório apresenta 101 em 1.253 (8,06%) e 22,04% de respostas negativas nos pedidos classificáveis.
+AL tem a maior taxa entre estados com pelo menos 100 elegíveis. RJ concentra 22,88% dos atrasos e 13,31% do valor vendido dos produtos. SP reúne 1.820 atrasos, o maior volume absoluto, e taxa de 4,50%. Entre categorias, beleza e saúde (9,33% do valor vendido) apresenta 649 atrasos em 8.645 pedidos classificáveis que contêm a categoria (7,51%). Cama, mesa e banho tem 689 em 9.269 (7,43%), e móveis de escritório apresenta 101 em 1.253 (8,06%) e 22,04% de respostas negativas nos pedidos classificáveis.
 
-**Implicação e recomendação.** Examinar RJ como recorte prioritário de concentração de valor e atrasos. Investigar AL e MA para compreender as taxas elevadas, controlando composição e rotas. Na análise de categorias, começar pelos volumes de beleza e saúde e cama, mesa e banho e aprofundar móveis de escritório pela combinação de prazo e notas. Uma associação por presença de categoria não responsabiliza um item ou vendedor pela entrega ou nota do pedido.
+**Implicação e recomendação.** As prioridades operacionais respondem a perguntas distintas.
+
+- **São Paulo.** Investigar a capacidade operacional e a distribuição dos 1.820 atrasos por rotas e períodos, considerando a escala de 40.480 entregas classificáveis.
+- **Rio de Janeiro.** Examinar a combinação de relevância comercial, volume de 1.495 atrasos e taxa de 12,11%, superior à taxa geral de 6,77%. Comparar composição dos pedidos, prazos e rotas.
+- **Alagoas e Maranhão.** Investigar as taxas relativas de 21,41% e 17,43%, respectivamente, considerando os denominadores de 397 e 717 entregas classificáveis e a composição dos grupos.
+
+Na análise de categorias, começar pelos volumes de beleza e saúde e cama, mesa e banho e aprofundar móveis de escritório pela combinação de prazo e notas. Uma associação por presença de categoria não responsabiliza um item ou vendedor pela entrega ou nota do pedido.
 
 O limite descritivo de 100 elegíveis mantém 24 de 27 UFs e 52 de 74 grupos de categoria para destaque. Os demais continuam disponíveis, representando 188 pedidos por UF e 837 associações por categoria. A amostra, denominação dos grupos, sobreposição por categoria e falta de controles causais limitam a interpretação.
 
