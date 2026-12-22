@@ -10,6 +10,8 @@ O resultado esperado é que a função `main()` da checagem retorne `1` e exiba 
 
 `ModelValidationTest` usa pequenas tabelas em memória para verificar os formatos numéricos aceitos, a rejeição de valores monetários fora da escala e a rejeição de chaves nulas ou duplicadas. A integração também confere os rótulos e a ordenação de todos os dias exportados. [Testes dos contratos](test_validate_model.py)
 
+`AnalyticsRulesTest` verifica junções, recorrência, atrasos, notas, valores ausentes, períodos sem registros e denominadores zero com tabelas pequenas em memória. `AnalyticsIntegrationTest` compara referências reais da amostra e repete as consultas para verificar a consistência dos resultados. [Código dos testes analíticos](test_analytics.py)
+
 ## Como executar
 
 No PowerShell, a partir da raiz do projeto, execute a suíte com o ambiente virtual configurado. [Guia de configuração](../docs/setup.md)
@@ -18,7 +20,7 @@ No PowerShell, a partir da raiz do projeto, execute a suíte com o ambiente virt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Com os nove CSVs disponíveis, a suíte executa dez testes. Se faltar algum CSV, os testes independentes da base são executados e a integração informa `skipped`. Os testes de modelagem escrevem em diretório temporário e conferem os hashes dos arquivos de origem.
+Com os nove CSVs e os oito Parquets disponíveis, a suíte executa 16 testes. Se faltar entrada para uma das integrações, ela informa `skipped`. Os testes independentes da base são executados normalmente. Os testes de modelagem escrevem em diretório temporário e conferem os hashes dos arquivos de origem.
 
 ## Checagens com os arquivos reais
 
