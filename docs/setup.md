@@ -53,10 +53,22 @@ O comando lê os CSVs e gera oito arquivos em `data/processed/model/`. O DuckDB 
 
 A reexecução substitui os oito arquivos como conjunto. Mantenha essa pasta reservada aos Parquets gerados. Se houver interrupção do processo durante a publicação, verifique se nenhuma execução está ativa antes de liberar o bloqueio `data/processed/.model.lock`. Caso exista `.model.previous` e a pasta `model` esteja ausente, renomeie a cópia anterior para `model` antes de reexecutar. [Modelo dimensional](data_model.md)
 
-## 5. Executar os testes
+## 5. Executar as consultas analíticas
+
+Com os oito Parquets gerados em `data/processed/model/`, execute:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.analytics.run_analytics
+```
+
+O comando usa o DuckDB em memória e cria tabelas temporárias para as agregações. Confere as chaves, os vínculos e as validações analíticas. Imprime cada resultado agregado em uma seção nomeada com cabeçalho CSV. Os arquivos de origem são consultados em modo de leitura. Para guardar a saída local, redirecione o comando para `data/interim/analytics_results.txt`, que fica ignorado pelo Git.
+
+[Catálogo de indicadores](kpi_dictionary.md) · [Análise de negócio](../reports/business_analysis_report.md)
+
+## 6. Executar os testes
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-A suíte verifica a ausência de CSVs e executa os testes do modelo sobre a base original. Os casos de integração geram Parquets em uma pasta temporária. [Guia de testes](../tests/README.md)
+A suíte verifica os contratos de entrada, o modelo sobre a base original e os resultados analíticos. Os testes de modelagem geram Parquets em uma pasta temporária. Os analíticos usam tabelas em memória e os oito Parquets locais. [Guia de testes](../tests/README.md)
