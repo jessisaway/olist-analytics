@@ -33,6 +33,28 @@ Com o plugin já importado, abra o arquivo de design no Figma Desktop e execute 
 
 Confira a seção **06 · Navegação**, incluindo as duas versões de sidebar, os estados dos itens e o controle integrado ao cabeçalho. Se houver um aviso de ajuste manual preservado, o componente indicado precisa de revisão pontual antes de ser atualizado. O plugin conserva sua identidade, e a biblioteca pode continuar a ser utilizada. A execução local do refinamento e a inspeção visual são necessárias para validar o resultado real.
 
+## Gerar ou atualizar a Visão Executiva
+
+Com o modelo dimensional disponível localmente, execute na raiz do repositório:
+
+```sh
+python tools/figma-plugin/prepare_executive_data.py
+```
+
+Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponíveis. A preparação executa as consultas aprovadas em memória, verifica as reconciliações e empacota a fotografia agregada em `.tools/figma-dashboard/code.js` e `.tools/figma-dashboard/manifest.json`. Esses arquivos são locais e ignorados pelo Git. A cópia mantém o mesmo ID de desenvolvimento e os três comandos do plugin, com rede desabilitada.
+
+1. No Figma Desktop, abra o arquivo **Olist Analytics — Dashboard UI Design**.
+2. Importe `.tools/figma-dashboard/manifest.json` pelo menu **Plugins → Development → Import plugin from manifest…**. Caso o editor mantenha o registro anterior, selecione novamente o manifesto gerado para atualizar o caminho do plugin.
+3. Execute **03 · Gerar ou atualizar Visão Executiva**. Caso a navegação aprovada ainda não tenha sido atualizada, execute o comando 02 uma vez.
+4. Na página **03 — Dashboard**, confira o wireframe, o estado compacto padrão de 1440 × 810 px, o estado expandido em sobreposição e a amostra de tooltip. A atualização reutiliza o master de conteúdo, os componentes KPI e as instâncias existentes.
+5. Execute o comando 03 novamente. Com a fotografia e os componentes existentes, devem ser informados zero novos objetos e zero recursos atualizados.
+
+Para aplicar o refinamento visual à biblioteca e à tela existentes, execute novamente o preparador Python, importe a cópia local atualizada se necessário e execute o comando 03. A revisão é registrada nos metadados `exec_visual_revision`, `kpi_visual_revision` e `grid_visual_revision`. O master de conteúdo passa ao menu compacto padrão, e a instância existente representa o menu expandido. A migração acrescenta apenas os fundos de ícones e as camadas de apresentação necessárias, preservando os IDs das telas, os componentes e a fotografia. Divergência de layout gerenciado é sinalizada e a migração é revertida para preservar ajustes manuais.
+
+Ao atualizar os dados, execute novamente o preparador Python e o comando 03 no mesmo arquivo Figma. A preparação falha se os resultados não conciliarem. A atualização preserva os identificadores e somente reaplica os campos agregados quando a fotografia muda e os campos mantêm os valores registrados anteriormente. Divergência manual interrompe a atualização para evitar a mistura de fotografias. A geração não cria novas páginas nem recria os componentes aprovados.
+
+[Wireframe e coordenadas](wireframes.md) · [Resultados e limitações](visao_executiva.md) · [Especificação Power BI](powerbi_ui_spec.md)
+
 ## Estratégia de reexecução e atualização
 
 O plugin identifica os elementos gerados por uma chave estável em metadados compartilhados do documento (`olistanalyticsui/stable_id`). Utiliza esses metadados para seções, frames de amostra, conjuntos, variantes, estilos e variáveis. A identificação independe dos nomes de camada e do ID de desenvolvimento do manifesto.
