@@ -6,7 +6,7 @@ O design system define a experiência visual de um relatório de três páginas 
 | --- | --- |
 | Canvas e grid | Tamanho de página personalizado 1440 × 810, alinhamento de objetos por coordenadas |
 | Sidebar e identidade | Formas arredondadas (20/16 px), imagens/ícones e botões com navegação de páginas; seleção explícita por página com sobreposição de 18% ou cor equivalente #6C5DD1 |
-| Menu compacto | Controle de ícone de 32 × 32 px no cabeçalho, dois estados visuais com indicadores (bookmarks), alternância de visibilidade e área de conteúdo fixa |
+| Menu compacto | Estado padrão de 72 px, controle de 32 × 32 px, menu expandido de 232 px sobreposto por bookmarks e painel de seleção |
 | Cartão principal | Fundo em forma ou imagem de gradiente e cartão nativo com fundo transparente |
 | Cartões secundários | Cartões nativos, contagem, valor e texto de contexto |
 | Botões e filtros | Botões, segmentações, painel de seleção e indicadores de visibilidade |
@@ -19,7 +19,7 @@ O design system define a experiência visual de um relatório de três páginas 
 | Tipografia | Inter quando reproduzível no ambiente; Segoe UI como alternativa |
 | Tokens e estilos | Tema de relatório e ajustes locais de cores, fontes, bordas e fundos |
 
-Auto Layout do Figma organiza os componentes e o Power BI utiliza posicionamento fixo. Os visuais de dados mantêm a área útil de 1160 px e a origem x=256 mesmo com o menu compacto. A reprodução do gradiente, sombras e estados depende das capacidades e formatos suportados pelos visuais. Formas auxiliares e imagens de fundo preservam a hierarquia visual quando necessário.
+Auto Layout do Figma organiza os componentes e o Power BI utiliza posicionamento fixo. Os visuais mantêm a área útil de 1320 px e a origem x=96 nos dois estados. A expansão fica sobre o mesmo conjunto de visuais. Os bookmarks de navegação devem capturar apenas a visibilidade dos grupos do menu, com Data desabilitado, preservando as seleções dos filtros. Esse é o padrão previsto para as três páginas. A reprodução do gradiente, sombras e estados depende das capacidades e formatos suportados pelos visuais. Formas auxiliares e imagens de fundo preservam a hierarquia visual quando necessário. [Especificação dos bookmarks](powerbi_ui_spec.md#navegação-padrão-das-três-telas)
 
 ## Restrições analíticas
 

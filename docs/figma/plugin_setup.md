@@ -46,8 +46,10 @@ Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponívei
 1. No Figma Desktop, abra o arquivo **Olist Analytics — Dashboard UI Design**.
 2. Importe `.tools/figma-dashboard/manifest.json` pelo menu **Plugins → Development → Import plugin from manifest…**. Caso o editor mantenha o registro anterior, selecione novamente o manifesto gerado para atualizar o caminho do plugin.
 3. Execute **03 · Gerar ou atualizar Visão Executiva**. Caso a navegação aprovada ainda não tenha sido atualizada, execute o comando 02 uma vez.
-4. Na página **03 — Dashboard**, confira as seções de wireframe e alta fidelidade, os frames de 1440 × 810 px com os menus expandido e compacto e a amostra de tooltip.
+4. Na página **03 — Dashboard**, confira o wireframe, o estado compacto padrão de 1440 × 810 px, o estado expandido em sobreposição e a amostra de tooltip. A atualização reutiliza o master de conteúdo, os componentes KPI e as instâncias existentes.
 5. Execute o comando 03 novamente. Com a fotografia e os componentes existentes, devem ser informados zero novos objetos e zero recursos atualizados.
+
+Para aplicar o refinamento visual à biblioteca e à tela existentes, execute novamente o preparador Python, importe a cópia local atualizada se necessário e execute o comando 03. A revisão é registrada nos metadados `exec_visual_revision`, `kpi_visual_revision` e `grid_visual_revision`. O master de conteúdo passa ao menu compacto padrão, e a instância existente representa o menu expandido. A migração acrescenta apenas os fundos de ícones e as camadas de apresentação necessárias, preservando os IDs das telas, os componentes e a fotografia. Divergência de layout gerenciado é sinalizada e a migração é revertida para preservar ajustes manuais.
 
 Ao atualizar os dados, execute novamente o preparador Python e o comando 03 no mesmo arquivo Figma. A preparação falha se os resultados não conciliarem. A atualização preserva os identificadores e somente reaplica os campos agregados quando a fotografia muda e os campos mantêm os valores registrados anteriormente. Divergência manual interrompe a atualização para evitar a mistura de fotografias. A geração não cria novas páginas nem recria os componentes aprovados.
 

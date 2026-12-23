@@ -42,6 +42,12 @@ const GRID = {
     headerHeight: 56, filterHeight: 40, kpiHeight: 128,
     radius: 12, controlRadius: 8, stroke: 1,
 };
+// Área útil padrão do dashboard com a navegação compacta e expansão sobreposta.
+const COMPACT_GRID = {
+    x: GRID.compact + GRID.margin,
+    contentWidth: GRID.width - GRID.compact - 2 * GRID.margin,
+    columnWidth: (GRID.width - GRID.compact - 2 * GRID.margin - (GRID.columns - 1) * GRID.gutter) / GRID.columns,
+};
 const TEXT_STYLES = {
     pageTitle: { name: "Título de página", size: 26, line: 32, weight: "bold" },
     subtitle: { name: "Subtítulo", size: 14, line: 20, weight: "regular" },
@@ -735,28 +741,31 @@ async function buildGrid(ctx, section) {
     await tile(ctx, section, "grid/desktop", "FRAME", async () => {
         const node = frame(ctx, section, "Especificação / Desktop 1440 × 810", GRID.width, GRID.height);
         await fill(ctx, node, "background");
-        await rectangle(ctx, node, "Área reservada à navegação", 0, 0, GRID.expanded, 810, "sidebar");
+        const overlay = await rectangle(ctx, node, "Área reservada à navegação", GRID.compact, 0, GRID.expanded - GRID.compact, 810, "sidebar");
+        overlay.opacity = .16;
         await rectangle(ctx, node, "Largura compacta", 0, 0, GRID.compact, 810, "selected");
-        const navText = await textNode(ctx, node, "Medida", "232 px", "surface", 130, "chartTitle");
-        navText.x = 86; navText.y = 24;
-        const content = frame(ctx, node, "Conteúdo · 12 colunas", GRID.contentWidth, GRID.height - 48);
-        content.x = GRID.expanded + GRID.margin;
+        const navText = await textNode(ctx, node, "Medida", "72 px", "surface", 48, "chartTitle");
+        navText.x = 12; navText.y = 24;
+        const content = frame(ctx, node, "Conteúdo · 12 colunas", COMPACT_GRID.contentWidth, GRID.height - 48);
+        content.x = COMPACT_GRID.x;
         content.y = GRID.margin;
         if (ctx.gridStyle) await content.setGridStyleIdAsync(ctx.gridStyle.id);
         else content.layoutGrids = COLUMN_GRID;
         for (let i = 0; i < GRID.columns; i++) {
-            const x = i * (GRID.columnWidth + GRID.gutter);
-            await rectangle(ctx, content, "Coluna " + (i + 1), x, 0, GRID.columnWidth, content.height, "primarySubtle", 0);
+            const x = i * (COMPACT_GRID.columnWidth + GRID.gutter);
+            await rectangle(ctx, content, "Coluna " + (i + 1), x, 0, COMPACT_GRID.columnWidth, content.height, "primarySubtle", 0);
             const label = await textNode(ctx, content, "Número da coluna", String(i + 1), "textSecondary", 36, "axis");
             label.x = x + 12; label.y = 8;
         }
-        const note = frame(ctx, content, "Dimensões de módulos", 572, 160);
+        const note = frame(ctx, content, "Dimensões de módulos", 572, 184);
         note.x = 0; note.y = 72;
         layout(note, "VERTICAL", 16, 8);
         await cardSurface(ctx, note, "surface", false);
         await textNode(ctx, note, "Título", "Grid e módulos", "textPrimary", 540, "chartTitle");
-        await textNode(ctx, note, "Dimensões", "Margem 24 · gutter 16 · coluna 82 px\n3 colunas: 278 px · 4: 376 px · 6: 572 px\n8: 768 px · 12: 1.160 px", "textSecondary", 540, "body");
-        await textNode(ctx, note, "Cabeçalho", "Cabeçalho 56 px · filtros 40 px · KPI 128 px", "textSecondary", 540, "note");
+        await textNode(ctx, note, "Dimensões", "Margem 24 · gutter 16 · coluna 95,33 px\n3 colunas: 318 px · 4: 429 px · 6: 652 px\n8: 875 px · 12: 1.320 px\nExpansão: +160 px, sobreposição de 136 px do conteúdo", "textSecondary", 540, "body");
+        await textNode(ctx, note, "Cabeçalho", "Cabeçalho 60 px · filtros 40 px · KPI 128 px", "textSecondary", 540, "note");
+        node.appendChild(overlay);
+        setMeta(node, "grid_visual_revision", "2");
         return node;
     });
     await tile(ctx, section, "grid/spacing", "FRAME", async () => {
@@ -1092,7 +1101,7 @@ async function buildNavigation(ctx, section) {
             await textNode(ctx, footer, "Descrição", "Análise de Dados e BI", "surface", inner, "secondary");
         }
         configureSidebar(sidebar, group, brand, footer, def.compact);
-        sidebar.description = "Barra lateral de " + w + " px. Área de dados permanece com posicionamento fixo de " + GRID.expanded + " px no Power BI.";
+        sidebar.description = "Barra lateral de " + w + " px. Conteúdo fixo em x=96; o menu expandido é uma sobreposição temporária no Power BI.";
         markNavigation(ctx, sidebar);
         return sidebar;
     }, 4);
@@ -1118,6 +1127,89 @@ const KPI_DEFINITIONS = [
         unit: "", context: "Sem observações no recorte", glyph: "info", reference: "Demonstração de estado" },
 ];
 
+// Estilos específicos de cartões e tela, sem modificar a tipografia dos demais componentes.
+async function localRefinedTextStyle(ctx, key, name, size, line, weight) {
+    const definition = { fontName: ctx.fonts[weight], fontSize: size, lineHeight: { unit: "PIXELS", value: line } };
+    await ctx.api.loadFontAsync(definition.fontName);
+    const style = await resource(ctx, "style/text/" + key, "TEXT", definition,
+        () => { const item = ctx.api.createTextStyle(); item.name = "Olist Analytics/Texto/" + name; return item; },
+        item => ({ fontName: item.fontName, fontSize: item.fontSize, lineHeight: item.lineHeight }),
+        (item, value) => { item.fontName = value.fontName; item.fontSize = value.fontSize; item.lineHeight = value.lineHeight; });
+    ctx.textStyles[key] = style;
+    return style;
+}
+
+async function refineTextStyle(ctx, node, oldRole, newRole) {
+    if (node.textStyleId !== ctx.textStyles[oldRole].id) {
+        ctx.warnings.push("Estilo manual preservado em " + node.name);
+        return;
+    }
+    const previous = node.textStyleId;
+    // A alteração é aplicada apenas ao estilo; conteúdo e cor continuam editáveis.
+    await ctx.api.loadFontAsync(ctx.textStyles[oldRole].fontName);
+    await ctx.api.loadFontAsync(ctx.textStyles[newRole].fontName);
+    ctx.undo.push(() => node.setTextStyleIdAsync(previous));
+    await node.setTextStyleIdAsync(ctx.textStyles[newRole].id);
+}
+
+function setHorizontalFill(ctx, node) {
+    const previous = node.layoutSizingHorizontal;
+    ctx.undo.push(() => { if (previous) node.layoutSizingHorizontal = previous; });
+    node.layoutSizingHorizontal = "FILL";
+}
+
+async function refineKpiCards(ctx) {
+    await localRefinedTextStyle(ctx, "kpiCardLabel", "KPI/Cartão · rótulo", 13, 18, "medium");
+    await localRefinedTextStyle(ctx, "kpiCardValue", "KPI/Cartão · valor", 32, 38, "bold");
+    await localRefinedTextStyle(ctx, "kpiCardContext", "KPI/Cartão · contexto", 13, 18, "regular");
+    for (const def of KPI_DEFINITIONS) {
+        const node = ctx.nodes.get("kpi/cards/" + def.id);
+        if (!node || getMeta(node, "kpi_visual_revision") === "2") continue;
+        const [header, valueRow, context] = node.children;
+        const [glyph, label] = header?.children || [];
+        const value = valueRow?.children.find(child => child.type === "TEXT" && child.name === "Valor");
+        if (getMeta(node, "kpi_visual_revision")
+            || !matchesLayout(node, "VERTICAL", 278, 128, 16, 6)
+            || node.children.length !== 3
+            || header?.type !== "FRAME" || valueRow?.type !== "FRAME" || context?.type !== "TEXT"
+            || !matchesLayout(header, "HORIZONTAL", 246, 24, 0, 8)
+            || !matchesLayout(valueRow, "HORIZONTAL", 246, 34, 0, 8)
+            || header.children.length !== 2 || glyph.type !== "INSTANCE" || glyph.width !== 24 || glyph.height !== 24
+            || label.type !== "TEXT" || label.width !== 214 || context.width !== 246 || !value
+            || label.textStyleId !== ctx.textStyles.kpiLabel.id || value.textStyleId !== ctx.textStyles.kpiValue.id
+            || context.textStyleId !== ctx.textStyles.secondary.id) {
+            ctx.warnings.push("Estrutura ou ajuste manual de KPI preservado: " + def.id);
+            continue;
+        }
+        for (const layer of [node, header, valueRow]) rememberLayout(ctx, layer);
+        rememberSize(ctx, label);
+        rememberSize(ctx, context);
+        node.paddingTop = node.paddingBottom = 12;
+        node.itemSpacing = 4;
+        header.resize(246, 32);
+        label.resize(206, label.height);
+        valueRow.resize(246, 40);
+        const badge = frame(ctx, header, "Fundo do ícone", 32, 32);
+        layout(badge, "HORIZONTAL", 4, 0);
+        badge.cornerRadius = 12;
+        if (def.gradient) badge.fills = [{ ...solid(PALETTE.surface), opacity: .18 }];
+        else await fill(ctx, badge, "primarySubtle");
+        ctx.undo.push(() => header.insertChild(0, glyph));
+        badge.appendChild(glyph);
+        // Ordem horizontal: rótulo à esquerda e ícone à direita, com largura responsiva.
+        setHorizontalFill(ctx, header);
+        setHorizontalFill(ctx, label);
+        setHorizontalFill(ctx, valueRow);
+        setHorizontalFill(ctx, context);
+        await refineTextStyle(ctx, label, "kpiLabel", "kpiCardLabel");
+        await refineTextStyle(ctx, value, "kpiValue", "kpiCardValue");
+        await refineTextStyle(ctx, context, "secondary", "kpiCardContext");
+        ctx.undo.push(() => setMeta(node, "kpi_visual_revision", ""));
+        setMeta(node, "kpi_visual_revision", "2");
+        if (!ctx.created.includes(node)) ctx.updated++;
+    }
+}
+
 async function buildKpis(ctx, section) {
     await variantSet(ctx, section, "kpi/cards", "KPI/Cartão", KPI_DEFINITIONS, async def => {
         const node = frame(ctx, section, def.name, 278, GRID.kpiHeight, true);
@@ -1135,6 +1227,7 @@ async function buildKpis(ctx, section) {
         node.description = def.reference + " · valores de referência do histórico aprovado, com exceção do estado sem dados.";
         return node;
     }, 4);
+    await refineKpiCards(ctx);
 }
 
 async function buildButtons(ctx, section) {

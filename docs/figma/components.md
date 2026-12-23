@@ -12,11 +12,11 @@ Os componentes são destinados às três páginas analíticas descritas em [Requ
 
 As três opções são Visão Executiva, Produtos e Clientes e Logística e Satisfação. O item ativo usa uma sobreposição branca de 18% sobre o violeta da sidebar, com texto semibold e sem contorno. Os estados padrão e hover usam texto regular. A navegação compacta utiliza os mesmos ícones, fundos e estados, com identificação por tooltip na implementação.
 
-O controle de expansão/recolhimento mede 32 × 32 px, com ícone de 24 px e fundo `hover`. Ele fica no cabeçalho junto ao símbolo e nome do estudo na versão expandida, e abaixo do símbolo na versão compacta. A sidebar mantém 232/72 × 810 px, com raios de 20/16 px, margens verticais de 24 px, margens horizontais de 16/12 px e intervalo de 8 px entre itens. Os cabeçalhos medem 64/96 px, e os rodapés, 44/48 px, respectivamente. Os estados e o contexto de estudo de caso permanecem disponíveis.
+O controle de expansão/recolhimento mede 32 × 32 px, com ícone de 24 px e fundo `hover`. Ele fica no cabeçalho junto ao símbolo e nome do estudo na versão expandida, e abaixo do símbolo na versão compacta. A sidebar mantém 232/72 × 810 px, com raios de 20/16 px, margens verticais de 24 px, margens horizontais de 16/12 px e intervalo de 8 px entre itens. Os cabeçalhos medem 64/96 px, e os rodapés, 44/48 px, respectivamente. Os estados e o contexto de estudo de caso permanecem disponíveis. No dashboard, a sidebar compacta é o estado padrão, e a variante expandida aparece em sobreposição temporária ao conteúdo fixo. A implementação utiliza controle de visibilidade dos elementos de navegação.
 
 ## Cartões de KPI
 
-O conjunto possui oito variantes de 278 × 128 px. O destaque utiliza gradiente e os demais, superfície branca. Os campos editáveis incluem rótulo, valor, contexto ou comparação e ícone. A unidade fica junto ao valor ou no formato do próprio indicador. A descrição do componente registra a referência metodológica.
+O conjunto possui oito variantes mestres de 278 × 128 px, com Auto Layout horizontal responsivo para instâncias de 318 × 128 px no dashboard. O destaque utiliza gradiente e os demais, superfície branca. O rótulo de 13 px fica à esquerda e o ícone de 24 px ocupa um fundo arredondado de 32 × 32 px à direita. O valor usa 32 px e o contexto 13 px. Os campos permanecem editáveis, e a unidade fica junto ao valor ou no formato do próprio indicador. A descrição do componente registra a referência metodológica.
 
 | Variante | Exemplo real ou estado | Contexto |
 | --- | --- | --- |

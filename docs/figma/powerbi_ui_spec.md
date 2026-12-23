@@ -2,13 +2,13 @@
 
 ## Visão Executiva
 
-A tela tem canvas de 1440 × 810 px e segue as coordenadas em [Wireframes](wireframes.md). O conteúdo ocupa x=256 a x=1416 e y=24 a y=786. A navegação utiliza os estados de 232 e 72 px e reserva a mesma área para os gráficos em ambos.
+A tela tem canvas de 1440 × 810 px e segue as coordenadas em [Wireframes](wireframes.md). O conteúdo ocupa x=96 a x=1416 e y=24 a y=786. O menu compacto de 72 px é o padrão, e o menu expandido de 232 px é uma sobreposição temporária sobre a mesma área de dados.
 
 | Elemento | Implementação prevista | Observações |
 | --- | --- | --- |
 | Fundo e módulos | Formas e tema de relatório | Fundo lilás, superfícies brancas, bordas discretas e raios aprovados |
 | Sidebar | Forma arredondada, imagem/ícones e botões de navegação de páginas | Destinos das outras telas dependem da construção delas |
-| Controle compacto | Botão de ícone e bookmarks | Alternar visibilidade, preservar a posição dos visuais |
+| Controle compacto | Botão de ícone, bookmarks e painel de seleção | Alternar apenas a visibilidade dos grupos de navegação e fechamento, mantendo os filtros e as posições |
 | Título, contexto | Texto e formatação nativos | Informar fotografia histórica e critérios da população |
 | Período de compra | Segmentação da dimensão calendário | Seleção inicial set/2016–out/2018, ordenação por `year_month_key` |
 | UF do cadastro | Segmentação da dimensão cliente | Todos os estados na seleção inicial |
@@ -21,7 +21,17 @@ A tela tem canvas de 1440 × 810 px e segue as coordenadas em [Wireframes](wiref
 | Ranking de UFs | Barras horizontais nativas | Top 5 por valor no contexto aplicável; significado de UF de cadastro |
 | Tooltip mensal | Tooltip nativo ou página de tooltip | Mês, valor vendido, volume entregue, ticket médio e sinal de cobertura |
 
-O gradiente, raios e sombras dependem da formatação dos visuais. O estado compacto preserva uma faixa vazia ao lado da navegação, permitindo o comportamento de posicionamento fixo. A faixa de baixa cobertura pode ser reproduzida por uma série com cor condicional e nota explícita; as ausências devem manter valores em branco no visual. Barras de ranking têm escalas independentes e rótulos monetários.
+O gradiente, raios e sombras dependem da formatação dos visuais. A faixa de baixa cobertura pode ser reproduzida por uma série com cor condicional e nota explícita. As ausências devem manter valores em branco no visual. Barras de ranking têm escalas próprias a partir de zero, sem trilhos de fundo, e rótulos monetários exatos. A comparação de comprimentos é válida dentro de cada ranking.
+
+## Navegação padrão das três telas
+
+1. Manter uma única camada de visuais analíticos em suas coordenadas fixas. Criar dois grupos no painel de seleção: menu compacto e menu expandido com a área de fechamento, que fica acima do conteúdo e abaixo dos botões do menu.
+2. Criar os bookmarks **Menu fechado** e **Menu aberto**, com as respectivas visibilidades. Habilitar **Display**, desabilitar **Data** e **Current page** e utilizar **Selected visuals** apenas com os objetos dos dois grupos de navegação e da área de fechamento.
+3. Vincular os botões de expansão e recolhimento aos bookmarks correspondentes. Uma forma/botão semitransparente de x=232 a x=1440 permite fechar o menu ao clicar fora dele.
+4. Manter as segmentações e os gráficos fora da seleção de objetos dos bookmarks de navegação. Assim, a troca de estado preserva período, UF e demais seleções compatíveis. Se for necessário compartilhar filtros entre páginas, usar segmentações sincronizadas das dimensões adequadas.
+5. Usar o menu compacto como estado inicial. Os destinos das demais páginas serão conectados por botões de navegação nativos quando existirem. Na implementação do relatório, verificar expansão, recolhimento, manutenção dos filtros e retorno ao menu compacto em cada página.
+
+A ação de bookmark altera visibilidade, sem alterar as coordenadas dos objetos. A estratégia reproduz o protótipo com um conjunto único de visuais por página. [Documentação oficial de bookmarks do Power BI](https://learn.microsoft.com/pt-br/power-bi/create-reports/desktop-bookmarks)
 
 O protótipo estático utiliza as cinco consultas aprovadas e não implementa medidas, filtros ou navegação funcional. As interações globais planejadas são compra e UF, com os universos definidos por indicador. As categorias e vendedores têm regras de compatibilidade próprias, e o comparativo fixo conserva a população e os períodos definidos. A implantação deve manter os valores de produtos separados de fretes e pagamentos.
 

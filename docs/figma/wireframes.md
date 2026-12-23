@@ -1,30 +1,29 @@
 # Wireframes do dashboard
 
-A Visão Executiva ocupa uma área de 1440 × 810 px, com a sidebar aprovada de 232 px no estado expandido. A área útil de conteúdo permanece em x=256, y=24, com 1160 × 762 px. A versão compacta utiliza 72 px e mantém as coordenadas de todos os visuais.
+A Visão Executiva ocupa uma área de 1440 × 810 px. A sidebar compacta de 72 px é o estado padrão. O conteúdo ocupa x=96, y=24, com 1320 × 762 px. A sidebar expandida de 232 px sobrepõe temporariamente 136 px do conteúdo, sem mudar as coordenadas dos visuais.
 
 ## Visão Executiva
 
 | Bloco | x | y | Largura | Altura |
 | --- | ---: | ---: | ---: | ---: |
-| Sidebar expandida / compacta | 0 | 0 | 232 / 72 | 810 |
-| Título e subtítulo | 256 | 24 | 1160 | 56 |
-| Período | 256 | 88 | 278 | 40 |
-| UF do cadastro | 550 | 88 | 180 | 40 |
-| Abrir filtros | 746 | 88 | 128 | 40 |
-| Limpar filtros | 890 | 88 | 120 | 40 |
-| KPI C04 | 256 | 144 | 278 | 128 |
-| KPI C01 | 550 | 144 | 278 | 128 |
-| KPI C02 | 844 | 144 | 278 | 128 |
-| KPI C06 | 1138 | 144 | 278 | 128 |
-| Evolução mensal | 256 | 288 | 768 | 260 |
-| Crescimento comercial | 1040 | 288 | 376 | 260 |
-| Ranking de categorias | 256 | 564 | 572 | 222 |
-| Ranking de UFs | 844 | 564 | 572 | 222 |
+| Sidebar compacta / expandida | 0 | 0 | 72 / 232 | 810 |
+| Título e subtítulo | 96 | 24 | 1320 | 60 |
+| Período | 96 | 92 | 278 | 40 |
+| UF do cadastro | 390 | 92 | 180 | 40 |
+| Abrir filtros | 586 | 92 | 128 | 40 |
+| Limpar filtros | 730 | 92 | 120 | 40 |
+| KPI C04 | 96 | 148 | 318 | 128 |
+| KPI C01 | 430 | 148 | 318 | 128 |
+| KPI C02 | 764 | 148 | 318 | 128 |
+| KPI C06 | 1098 | 148 | 318 | 128 |
+| Evolução mensal | 96 | 292 | 875 | 248 |
+| Crescimento comercial | 987 | 292 | 429 | 248 |
+| Ranking de categorias | 96 | 556 | 652 | 230 |
+| Ranking de UFs | 764 | 556 | 652 | 230 |
+| Área de fechamento no menu aberto | 232 | 0 | 1208 | 810 |
 
-O espaço entre módulos é de 16 px. A hierarquia começa pelos quatro totais, segue com evolução e crescimento e termina com os recortes de concentração. O gráfico de evolução utiliza oito colunas do grid; o crescimento, quatro; cada ranking, seis.
+O espaço entre módulos é de 16 px. O grid de 12 colunas tem largura nominal de 95,33 px por coluna. As larguras são arredondadas de forma complementar para conservar os 1320 px úteis. A hierarquia começa pelos quatro totais, segue com evolução e crescimento e termina com os recortes de concentração.
 
-Na página **03 — Dashboard**, a seção de wireframe contém um frame editável com esses blocos. A seção de alta fidelidade contém dois frames desktop e um exemplo de tooltip independente. O conteúdo da versão expandida é um componente nativo de 1160 × 762 px. A versão compacta utiliza uma instância desse componente e conserva a geometria dos dados. A faixa liberada pelo recolhimento permanece reservada, o que permite alternar visibilidade da navegação no Power BI sem mudar as posições dos visuais.
+Na página **03 — Dashboard**, a seção de wireframe representa o estado compacto padrão. A seção de alta fidelidade contém os dois frames desktop e o exemplo de tooltip. O master compartilhado de 1320 × 762 px está no estado compacto, e sua instância existente está no estado expandido. O menu aberto ocupa a camada superior, e a área restante recebe a indicação visual de fechamento com 10% de opacidade. Esse arranjo permite alternar a visibilidade do menu com bookmarks sem duplicar gráficos ou mudar sua geometria.
 
-A hierarquia da primeira tela fundamentará a composição das demais páginas após aprovação visual.
-
-[Especificação analítica e visual](visao_executiva.md) · [Implementação prevista no Power BI](powerbi_ui_spec.md)
+A mesma estratégia de navegação orientará as outras duas telas. [Especificação analítica e visual](visao_executiva.md) · [Implementação prevista no Power BI](powerbi_ui_spec.md)

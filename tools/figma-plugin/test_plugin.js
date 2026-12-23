@@ -72,7 +72,7 @@ function createMock() {
         createInstance() {
             function clone(source, type) {
                 const node = new Node(type || source.type, source.name);
-                for (const key of ["width", "height", "layoutMode", "characters", "x", "y"]) node[key] = source[key];
+                for (const key of ["width", "height", "layoutMode", "characters", "x", "y", "textStyleId", "fontName", "fontSize", "lineHeight", "fillStyleId", "strokeStyleId", "visible", "cornerRadius", "layoutSizingHorizontal", "opacity"]) node[key] = source[key];
                 node.meta = { ...source.meta };
                 for (const child of source.children) node.appendChild(clone(child));
                 return node;
@@ -368,7 +368,7 @@ async function runExecutiveTests(code, sourceCode) {
     const {runPlugin, getMeta, setMeta, executiveSnapshot, executiveBindings, snapshot, readExecutiveBinding} =
         new Function("console", code + "\nreturn {runPlugin,getMeta,setMeta,executiveSnapshot,executiveBindings,snapshot,readExecutiveBinding};")({log() {}, error() {}});
     const data = executiveSnapshot();
-    const specs = executiveBindings(data);
+    const specs = executiveBindings(data, true);
     const results = [];
     const api = createMock();
     api.command = "executive";
@@ -397,15 +397,29 @@ async function runExecutiveTests(code, sourceCode) {
     assert(api.root.children.length === 3 && api.root.children[2].children.length === 3
         && api.root.children[2].children.includes(manual) && ds.findAll(() => true).map(n => n.id).join(",") === originalLibrary,
         "Páginas, referências manuais e biblioteca preservadas");
-    assert(expanded.children[0].type === "INSTANCE" && expanded.children[0].mainComponent === managed("nav/sidebar/0-false")
+    const expandedView = expanded.children[0];
+    const overlay = managed("executive/overlay");
+    assert(expanded.children.at(-1).type === "INSTANCE" && expanded.children.at(-1).mainComponent === managed("nav/sidebar/0-false")
         && compact.children[0].mainComponent === managed("nav/sidebar/0-true"), "Sidebars reutilizadas");
-    assert(compact.children[1].type === "INSTANCE" && compact.children[1].mainComponent === content
-        && compact.children[1].x === content.x && compact.children[1].y === content.y,
-        "Conteúdo fixo compartilhado pelos dois estados");
+    assert(compact.children[1] === content && expandedView.type === "INSTANCE" && expandedView.mainComponent === content
+        && expandedView.x === content.x && expandedView.y === content.y && content.x === 96 && content.width === 1320,
+        "Master no estado compacto e instância de conteúdo fixo na sobreposição");
+    assert(expanded.children.length === 3 && expanded.children[1] === overlay && overlay.x === 232
+        && overlay.width === 1208 && overlay.height === 810 && overlay.opacity === .10,
+        "Sobreposição temporária e área de fechamento");
+    assert(getMeta(managed("grid/desktop"), "grid_visual_revision") === "2", "Grid compacto no design system");
     const kpiKeys = ["principal", "secundario", "numerico", "monetario"];
     const kpis = content.children.filter(n => n.type === "INSTANCE" && n.name.startsWith("C0"));
     assert(kpis.length === 4 && kpis.every((node, i) => node.mainComponent === managed("kpi/cards/" + kpiKeys[i])),
         "Quatro instâncias dos KPIs aprovados");
+    assert(kpis.every(node => node.width === 318 && node.height === 128), "KPIs responsivos de 318 × 128");
+    for (const key of kpiKeys) {
+        const master = managed("kpi/cards/" + key);
+        const header = master.children[0];
+        assert(getMeta(master, "kpi_visual_revision") === "2" && header.children[1].name === "Fundo do ícone"
+            && header.layoutSizingHorizontal === "FILL" && header.children[1].width === 32,
+            "Ícone superior direito e master responsivo");
+    }
     const bound = new Map();
     for (const root of [content, tooltip]) for (const n of root.findAll(child => Boolean(getMeta(child, "exec_binding")))) {
         const key = getMeta(n, "exec_binding");
@@ -456,8 +470,8 @@ async function runExecutiveTests(code, sourceCode) {
     }
     for (const parent of [wire, expanded, compact, content, tooltip]) checkBounds(parent);
     checkOverlap(content.children);
-    checkOverlap(expanded.children);
     checkOverlap(compact.children);
+    assert(intersects(bounds(expanded.children[0]), bounds(expanded.children.at(-1))), "Sobreposição intencional do menu aberto");
     for (const card of content.children.filter(n => n.type === "FRAME")) {
         checkBounds(card);
         // Grades, faixas de cobertura, barras e seus fundos se sobrepõem por definição.
@@ -469,7 +483,10 @@ async function runExecutiveTests(code, sourceCode) {
     result = await runPlugin(api);
     assert(result.ok && result.created === 0 && result.updated === 0 && api.root.findAll(() => true).length === count
         && content.name === "Ajuste manual no master" && managed("executive/expanded") === expanded, "Reexecução preserva IDs e edições manuais");
-    results.push("Limites e alinhamentos do layout explícito, segundo estado fixo e reexecução");
+    const ranks = content.children.filter(node => node.name.startsWith("Categorias ·") || node.name.startsWith("UFs ·"));
+    assert(ranks.every(card => card.width === 652 && card.children.filter(n => n.name === "Base da barra").every(n => !n.visible)), "Rankings sem trilhos decorativos");
+    assert(bound.get("monthly/201609/coverage").opacity === .65 && bound.get("monthly/201610/bar").width === 20, "Acabamento mensal");
+    results.push("Limites e alinhamentos, menu compacto padrão, sobreposição, rankings e reexecução");
 
     // Simula uma representação anterior do mesmo valor real, sem inventar resultados de negócio.
     const value = bound.get("kpi/value");
@@ -487,6 +504,35 @@ async function runExecutiveTests(code, sourceCode) {
         && api.root.findAll(() => true).length === count, "Atualização em conflito deve preservar a fotografia anterior");
     content.name = previousName;
     results.push("Atualização agregada sem substituir componentes e proteção de alterações manuais");
+
+    // A estrutura original ainda é construída pelos mesmos geradores. Simula um arquivo
+    // salvo antes da aplicação da revisão visual, sem trocar dados nem inventar resultados.
+    const legacyApi = createMock();
+    legacyApi.command = "design";
+    assert((await runPlugin(legacyApi)).ok, "Biblioteca da fixture de migração");
+    const legacyRun = new Function("console", code + "\nreturn async api => { refineExecutiveScreens = async () => {}; refineExecutiveWireframe = async () => {}; return runPlugin(api); };")({log() {}, error() {}});
+    legacyApi.command = "executive";
+    assert((await legacyRun(legacyApi)).ok, "Estrutura anterior da Visão Executiva");
+    const legacy = key => legacyApi.root.findOne(n => getMeta(n) === key && n.type !== "INSTANCE");
+    const legacyContent = legacy("executive/content");
+    const legacyExpanded = legacy("executive/expanded");
+    const legacyCompact = legacy("executive/compact");
+    const legacyView = legacyCompact.children[1];
+    const allIds = legacyApi.root.findAll(n => Boolean(getMeta(n)) && n.type !== "INSTANCE").map(n => [getMeta(n), n.id]);
+    const oldCount = legacyApi.root.findAll(() => true).length;
+    const title = legacyContent.children.find(n => n.name === "Título");
+    title.y = 2;
+    result = await runPlugin(legacyApi);
+    assert(!result.ok && result.error.includes("Ajuste manual de layout preservado")
+        && title.y === 2 && legacyContent.parent === legacyExpanded
+        && legacyApi.root.findAll(() => true).length === oldCount, "Conflito manual preserva a estrutura anterior");
+    title.y = 0;
+    result = await runPlugin(legacyApi);
+    assert(result.ok && legacyContent.parent === legacyCompact && legacyExpanded.children[0] === legacyView
+        && allIds.every(([key, id]) => legacy(key)?.id === id), "Migração mantém os identificadores e a instância original");
+    result = await runPlugin(legacyApi);
+    assert(result.ok && result.created === 0 && result.updated === 0, "Reexecução após migração visual");
+    results.push("Migração visual da estrutura existente, IDs preservados e recuperação de conflito manual");
     return results;
 }
 

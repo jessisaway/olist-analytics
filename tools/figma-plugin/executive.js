@@ -8,6 +8,17 @@ const EXEC_LAYOUT = {
     ranking: { width: 572, height: 222, secondX: 588 },
 };
 
+
+const EXEC_REFINED_LAYOUT = {
+    content: { x: 96, y: 24, width: 1320, height: 762 },
+    filtersY: 68, kpiY: 124, kpiWidth: 318, mainY: 268, rankingY: 532,
+    monthly: { width: 875, height: 248, plotX: 64, plotY: 72, plotWidth: 793, plotHeight: 112 },
+    growth: { x: 891, width: 429, height: 248 },
+    ranking: { width: 652, height: 230, secondX: 668 },
+    categoryBar: { x: 192, width: 280 },
+    stateBar: { x: 92, width: 380 },
+};
+
 function executiveSnapshot() {
     if (typeof EXECUTIVE_SNAPSHOT === "undefined") {
         throw new Error("Prepare a fotografia com tools/figma-plugin/prepare_executive_data.py e importe o manifesto local gerado.");
@@ -45,7 +56,7 @@ function monthlyScale(data) {
     return Math.max(25000000, Math.ceil(maximum / 4 / 25000000) * 25000000) * 4;
 }
 
-function executiveBindings(data) {
+function executiveBindings(data, refined = false) {
     const specs = new Map();
     const text = (key, characters, extra = {}) => specs.set(key, { kind: "text", characters, ...extra });
     const geometry = (key, values) => specs.set(key, { kind: "geometry", ...values });
@@ -57,7 +68,8 @@ function executiveBindings(data) {
     slots("kpi/ticket", { "Valor": currencyPt(totals.ticket_cents),
         "Contexto ou comparação": numberPt(totals.priced_orders) + " entregues com preço" });
 
-    const plot = EXEC_LAYOUT.monthly;
+    const visual = refined ? EXEC_REFINED_LAYOUT : EXEC_LAYOUT;
+    const plot = visual.monthly;
     const maximum = monthlyScale(data);
     const baseline = plot.plotY + plot.plotHeight;
     for (let i = 0; i <= 4; i++) {
@@ -83,14 +95,15 @@ function executiveBindings(data) {
     text("growth/value", percentPt(growth.value_growth, true));
     text("growth/volume", percentPt(growth.volume_growth, true));
     text("growth/ticket", percentPt(growth.ticket_growth, true));
-    const shareWidth = 344 * growth.volume_share;
+    const effectWidth = visual.growth.width - 32;
+    const shareWidth = effectWidth * growth.volume_share;
     geometry("growth/volume/bar", { width: Math.max(.01, shareWidth), visible: shareWidth > 0,
         name: "Efeito volume · " + currencyPt(growth.volume_effect_cents) });
-    geometry("growth/ticket/bar", { x: 16 + shareWidth, width: Math.max(.01, 344 - shareWidth),
+    geometry("growth/ticket/bar", { x: 16 + shareWidth, width: Math.max(.01, effectWidth - shareWidth),
         visible: growth.ticket_share > 0, name: "Efeito ticket · " + currencyPt(growth.ticket_effect_cents) });
     text("growth/effects", "Volume " + percentPt(growth.volume_share) + "  ·  Ticket " + percentPt(growth.ticket_share));
     text("categories/share", "Top 5 · " + percentPt(data.categories[4].cumulative_share));
-    for (const [group, rows, width] of [["categories", data.categories, 226], ["states", data.states, 330]]) {
+    for (const [group, rows, width] of [["categories", data.categories, refined ? visual.categoryBar.width : 226], ["states", data.states, refined ? visual.stateBar.width : 330]]) {
         const max = Math.max(...rows.map(row => row.sold_cents));
         for (const [index, row] of rows.entries()) {
             const prefix = group + "/" + index;
@@ -435,20 +448,429 @@ async function refreshExecutiveBindings(ctx, content, tooltip, data, specs) {
     setMeta(content, "exec_snapshot", next);
 }
 
+// Refinamento versionado da estrutura aprovada. As camadas existentes são editadas em lugar.
+function directLayer(parent, name, type) {
+    const nodes = parent.children.filter(node => node.name === name && (!type || node.type === type));
+    if (nodes.length !== 1) throw new Error("Camada para revisão ausente ou duplicada: " + name + " em " + parent.name);
+    return nodes[0];
+}
+
+function directLayers(parent, name, count) {
+    const nodes = parent.children.filter(node => node.name === name);
+    if (nodes.length !== count) throw new Error("Estrutura modificada em " + parent.name + ": " + name);
+    return nodes;
+}
+
+function executiveBoundLayer(parent, key) {
+    const nodes = parent.findAll(node => getMeta(node, "exec_binding") === key);
+    if (nodes.length !== 1) throw new Error("Campo de layout ausente ou duplicado: " + key);
+    return nodes[0];
+}
+
+function editExecutiveGeometry(ctx, node, expected, next) {
+    for (const [property, value] of Object.entries(expected)) {
+        if (typeof value === "number" ? Math.abs(node[property] - value) > .1 : node[property] !== value) {
+            throw new Error("Ajuste manual de layout preservado: " + node.name + " (" + property + "). Revise antes de atualizar.");
+        }
+    }
+    const before = Object.fromEntries(Object.keys(next).map(key => [key, node[key]]));
+    const apply = values => {
+        if ("width" in values || "height" in values) {
+            const width = values.width ?? node.width;
+            const height = values.height ?? node.height;
+            if (node.type === "INSTANCE" || node.type === "TEXT") node.resize(width, height);
+            else node.resizeWithoutConstraints(width, height);
+        }
+        for (const [key, value] of Object.entries(values)) {
+            if (key !== "width" && key !== "height") node[key] = value;
+        }
+    };
+    ctx.undo.push(() => apply(before));
+    apply(next);
+}
+
+function moveText(ctx, node, expected, next) {
+    editExecutiveGeometry(ctx, node, expected, next);
+}
+
+async function refineExecText(ctx, parent, name, oldRole, newRole, expected, next) {
+    const node = directLayer(parent, name, "TEXT");
+    moveText(ctx, node, expected, next);
+    await refineTextStyle(ctx, node, oldRole, newRole);
+    return node;
+}
+
+async function prepareExecutiveRefinedStyles(ctx) {
+    for (const [key, name, size, line, weight] of [
+        ["execTitle", "Dashboard/Título", 32, 38, "bold"],
+        ["execSubtitle", "Dashboard/Subtítulo", 15, 20, "regular"],
+        ["execChartTitle", "Dashboard/Título de gráfico", 18, 24, "semibold"],
+        ["execText", "Dashboard/Texto", 13, 18, "regular"],
+        ["execNote", "Dashboard/Nota e eixos", 12, 18, "regular"],
+        ["execHighlight", "Dashboard/Destaque", 32, 38, "bold"],
+        ["execMetric", "Dashboard/Indicador auxiliar", 20, 26, "semibold"],
+        ["execRankValue", "Dashboard/Valor de ranking", 13, 18, "semibold"],
+    ]) await localRefinedTextStyle(ctx, key, name, size, line, weight);
+}
+
+async function refineBoundGeometry(ctx, parent, key, oldSpecs, newSpecs, geometry = null) {
+    const node = executiveBoundLayer(parent, key);
+    const prior = readExecutiveBinding(node, oldSpecs.get(key));
+    const metadata = getMeta(node, "exec_applied");
+    if (metadata !== snapshot(prior)) {
+        throw new Error("Campo agregado alterado manualmente: " + key + ". Fotografia preservada.");
+    }
+    if (geometry) editExecutiveGeometry(ctx, node, geometry.before, geometry.after);
+    ctx.undo.push(async () => {
+        await writeExecutiveBinding(ctx, node, prior);
+        setMeta(node, "exec_applied", metadata);
+    });
+    await bindExecutive(ctx, node, key, newSpecs);
+    return node;
+}
+
+async function refineHeaderInstance(ctx, card) {
+    const header = directLayer(card, "Cabeçalho", "INSTANCE");
+    await refineTextStyle(ctx, slotText(header, "Título"), "chartTitle", "execChartTitle");
+    await refineTextStyle(ctx, slotText(header, "Subtítulo"), "secondary", "execText");
+}
+
+async function refineExecutiveHeaderAndKpis(ctx, content) {
+    await refineExecText(ctx, content, "Título", "pageTitle", "execTitle", { x: 0, y: 0, width: 540 }, { width: 650 });
+    await refineExecText(ctx, content, "Subtítulo", "subtitle", "execSubtitle", { x: 0, y: 34, width: 680 }, { y: 40, width: 760 });
+    await refineExecText(ctx, content, "Contexto", "secondary", "execText", { x: 760, width: 400 }, { x: 920 });
+    for (const [name, x] of [["Período de compra", 0], ["UF do cadastro", 294], ["Abrir filtros", 490], ["Limpar filtros", 634]]) {
+        editExecutiveGeometry(ctx, directLayer(content, name, "INSTANCE"), { x, y: 64 }, { y: 68 });
+    }
+    await refineExecText(ctx, content, "Contexto de filtros", "note", "execNote", { x: 770, y: 76, width: 390 },
+        { x: 930, y: 80 });
+    for (const [index, key] of ["kpi/value", "kpi/placed", "kpi/delivered", "kpi/ticket"].entries()) {
+        const node = executiveBoundLayer(content, key);
+        editExecutiveGeometry(ctx, node, { x: index * 294, y: 120, width: 278, height: 128 },
+            { x: index * 334, y: 124, width: 318 });
+    }
+}
+
+async function refineExecutiveMonthly(ctx, card, data, oldSpecs, newSpecs) {
+    const former = EXEC_LAYOUT.monthly;
+    const next = EXEC_REFINED_LAYOUT.monthly;
+    editExecutiveGeometry(ctx, card, { x: 0, y: 264, width: 768, height: 260 },
+        { y: 268, width: next.width, height: next.height });
+    await refineHeaderInstance(ctx, card);
+    const oldBand = former.plotWidth / data.months.length;
+    const nextBand = next.plotWidth / data.months.length;
+    const formerBase = former.plotY + former.plotHeight;
+    const nextBase = next.plotY + next.plotHeight;
+    const tickIndices = new Set([0, 4, 7, 10, 13, 16, 19, 22, 25]);
+    const grid = directLayers(card, "Grade horizontal", 5);
+    for (let index = 0; index <= 4; index++) {
+        const oldY = former.plotY + former.plotHeight * index / 4;
+        const newY = next.plotY + next.plotHeight * index / 4;
+        editExecutiveGeometry(ctx, grid[index], { x: former.plotX, y: oldY, width: former.plotWidth, height: 1 },
+            { x: next.plotX, y: newY, width: next.plotWidth, opacity: .65 });
+        const label = executiveBoundLayer(card, "monthly/tick/" + index);
+        moveText(ctx, label, { x: 12, y: oldY - 8, width: 38 }, { y: newY - 9, width: 44 });
+        await refineTextStyle(ctx, label, "axis", "execNote");
+    }
+    for (const [index, month] of data.months.entries()) {
+        const key = "monthly/" + month.key;
+        const oldCenter = former.plotX + (index + .5) * oldBand;
+        const center = next.plotX + (index + .5) * nextBand;
+        const background = executiveBoundLayer(card, key + "/coverage");
+        editExecutiveGeometry(ctx, background,
+            { x: former.plotX + index * oldBand, y: former.plotY, width: oldBand, height: former.plotHeight },
+            { x: next.plotX + index * nextBand, y: next.plotY, width: nextBand, height: next.plotHeight, opacity: .65 });
+        await refineBoundGeometry(ctx, card, key + "/bar", oldSpecs, newSpecs, {
+            before: { x: oldCenter - 8, width: 16 },
+            after: { x: center - 10, width: 20, cornerRadius: 3 },
+        });
+        const marker = executiveBoundLayer(card, key + "/marker");
+        moveText(ctx, marker, { x: oldCenter - 8, y: formerBase - 16, width: 16 },
+            { x: center - 10, y: nextBase - 18, width: 20 });
+        await refineTextStyle(ctx, marker, "axis", "execNote");
+        if (tickIndices.has(index)) {
+            const oldX = Math.min(former.width - 48, Math.max(16, oldCenter - 24));
+            const newX = Math.min(next.width - 54, Math.max(16, center - 27));
+            await refineExecText(ctx, card, "Mês " + month.label, "axis", "execNote",
+                { x: oldX, y: formerBase + 9, width: 48 }, { x: newX, y: nextBase + 9, width: 54 });
+        }
+    }
+    editExecutiveGeometry(ctx, directLayer(card, "Legenda de baixa cobertura", "RECTANGLE"),
+        { x: 16, y: 232, width: 12, height: 12 }, { y: 222, opacity: .65 });
+    await refineExecText(ctx, card, "Nota de cobertura", "note", "execNote",
+        { x: 36, y: 230, width: 716 }, { y: 220, width: 823 });
+}
+
+async function refineExecutiveGrowth(ctx, card, oldSpecs, newSpecs) {
+    editExecutiveGeometry(ctx, card, { x: 784, y: 264, width: 376, height: 260 },
+        { x: 891, y: 268, width: 429, height: 248 });
+    for (const [name, oldRole, newRole, before, after] of [
+        ["Título", "chartTitle", "execChartTitle", { x: 16, y: 12, width: 344 }, { width: 397 }],
+        ["Períodos", "secondary", "execText", { x: 16, y: 38, width: 344 }, { y: 40, width: 397 }],
+        ["Medida", "secondary", "execText", { x: 216, y: 76, width: 144 }, { x: 250, width: 163 }],
+        ["Medida volume", "secondary", "execText", { x: 16, y: 132, width: 164 }, { y: 135, width: 190 }],
+        ["Medida ticket", "secondary", "execText", { x: 192, y: 132, width: 168 }, { x: 220, y: 135, width: 193 }],
+        ["Título da decomposição", "note", "execNote", { x: 16, y: 156, width: 344 }, { y: 157, width: 397 }],
+        ["Interpretação", "note", "execNote", { x: 16, y: 218, width: 344 }, { y: 220, width: 397 }],
+    ]) await refineExecText(ctx, card, name, oldRole, newRole, before, after);
+    for (const [key, oldRole, newRole, before, after] of [
+        ["growth/value", "kpiValue", "execHighlight", { x: 16, y: 62, width: 192 }, { width: 220 }],
+        ["growth/volume", "chartTitle", "execMetric", { x: 16, y: 108, width: 164 }, { width: 190 }],
+        ["growth/ticket", "chartTitle", "execMetric", { x: 192, y: 108, width: 168 }, { x: 220, width: 193 }],
+        ["growth/effects", "note", "execNote", { x: 16, y: 194, width: 344 }, { y: 195, width: 397 }],
+    ]) {
+        const node = executiveBoundLayer(card, key);
+        moveText(ctx, node, before, after);
+        await refineTextStyle(ctx, node, oldRole, newRole);
+    }
+    editExecutiveGeometry(ctx, directLayer(card, "Base da decomposição", "RECTANGLE"),
+        { x: 16, y: 178, width: 344, height: 10 }, { width: 397, y: 180 });
+    for (const key of ["growth/volume/bar", "growth/ticket/bar"]) {
+        await refineBoundGeometry(ctx, card, key, oldSpecs, newSpecs, {
+            before: { y: 178, height: 10 }, after: { y: 180 },
+        });
+    }
+}
+
+async function refineExecutiveRanking(ctx, card, oldSpecs, newSpecs, isCategory) {
+    const group = isCategory ? "categories" : "states";
+    const next = isCategory ? EXEC_REFINED_LAYOUT.categoryBar : EXEC_REFINED_LAYOUT.stateBar;
+    const oldX = isCategory ? 176 : 72;
+    const oldWidth = isCategory ? 226 : 330;
+    editExecutiveGeometry(ctx, card, { x: isCategory ? 0 : 588, y: 540, width: 572, height: 222 },
+        { x: isCategory ? 0 : 668, y: 532, width: 652, height: 230 });
+    if (isCategory) {
+        await refineExecText(ctx, card, "Título", "chartTitle", "execChartTitle", { x: 16, y: 12, width: 366 }, { width: 418 });
+        await refineExecText(ctx, card, "Subtítulo", "secondary", "execText", { x: 16, y: 38, width: 540 }, { y: 40, width: 620 });
+        const share = executiveBoundLayer(card, "categories/share");
+        moveText(ctx, share, { x: 394, y: 16, width: 162 }, { x: 466, width: 170 });
+        await refineTextStyle(ctx, share, "button", "execRankValue");
+    } else await refineHeaderInstance(ctx, card);
+    const subtitle = isCategory ? directLayer(card, "Subtítulo", "TEXT") : slotText(directLayer(card, "Cabeçalho", "INSTANCE"), "Subtítulo");
+    const previousSubtitle = isCategory ? "Itens de pedidos entregues · R$" : "UF do cadastro · pedidos entregues · R$";
+    if (subtitle.characters === previousSubtitle) {
+        ctx.undo.push(() => overrideText(ctx, subtitle, previousSubtitle));
+        await overrideText(ctx, subtitle, previousSubtitle + " · escala própria");
+    }
+    const tracks = directLayers(card, "Base da barra", 5);
+    for (let index = 0; index < 5; index++) {
+        const oldY = 64 + index * 28;
+        const y = 68 + index * 30;
+        const prefix = group + "/" + index;
+        const label = executiveBoundLayer(card, prefix + "/label");
+        moveText(ctx, label, { x: 16, y: oldY, width: oldX - 24 }, { y, width: next.x - 24 });
+        await refineTextStyle(ctx, label, "secondary", "execText");
+        // Oculta o trilho decorativo anterior, mantendo a camada para edição.
+        editExecutiveGeometry(ctx, tracks[index], { x: oldX, y: oldY + 4, width: oldWidth, height: 10 },
+            { visible: false });
+        await refineBoundGeometry(ctx, card, prefix + "/bar", oldSpecs, newSpecs, {
+            before: { x: oldX, y: oldY + 4, height: 10 },
+            after: { x: next.x, y: y + 3, height: 12, cornerRadius: 3 },
+        });
+        const value = executiveBoundLayer(card, prefix + "/value");
+        moveText(ctx, value, { x: 410, y: oldY, width: 146 }, { x: 484, y, width: 152 });
+        await refineTextStyle(ctx, value, "secondary", "execRankValue");
+    }
+}
+
+async function refineExecutiveWireframe(ctx, screen) {
+    if (getMeta(screen, "exec_visual_revision") === "2") return;
+    editExecutiveGeometry(ctx, directLayer(screen, "Sidebar", "RECTANGLE"),
+        { x: 0, y: 0, width: 232, height: 810 }, { width: 72, cornerRadius: 16 });
+    const identity = directLayer(screen, "Navegação", "TEXT");
+    editExecutiveGeometry(ctx, identity, {}, { visible: false });
+    const symbol = await logo(ctx, screen);
+    symbol.x = 16; symbol.y = 28;
+    const labels = directLayers(screen, "Item", 3);
+    for (const [index, item] of NAV_ITEMS.entries()) {
+        const row = directLayer(screen, "Navegação " + item.title, "RECTANGLE");
+        editExecutiveGeometry(ctx, row, { x: 16, y: 96 + index * 52, width: 200, height: 44 },
+            { x: 12, width: 48 });
+        editExecutiveGeometry(ctx, labels[index], {}, { visible: false });
+        const glyph = await icon(ctx, screen, item.icon, "textSecondary");
+        glyph.x = 24; glyph.y = 106 + index * 52;
+    }
+    await refineExecText(ctx, screen, "Título", "pageTitle", "execTitle", { x: 256, y: 24, width: 540 }, { x: 96, width: 650 });
+    await refineExecText(ctx, screen, "Subtítulo", "subtitle", "execSubtitle", { x: 256, y: 58, width: 540 }, { x: 96, y: 64, width: 760 });
+    const boxes = [
+        ["Período", 256, 88, 278, 40, 96, 92, 278, 40],
+        ["UF", 550, 88, 180, 40, 390, 92, 180, 40],
+        ["Filtros", 746, 88, 128, 40, 586, 92, 128, 40],
+        ["Limpar", 890, 88, 120, 40, 730, 92, 120, 40],
+        ["Valor vendido", 256, 144, 278, 128, 96, 148, 318, 128],
+        ["Pedidos realizados", 550, 144, 278, 128, 430, 148, 318, 128],
+        ["Pedidos entregues", 844, 144, 278, 128, 764, 148, 318, 128],
+        ["Ticket médio", 1138, 144, 278, 128, 1098, 148, 318, 128],
+        ["Evolução mensal · valor vendido", 256, 288, 768, 260, 96, 292, 875, 248],
+        ["Crescimento e decomposição", 1040, 288, 376, 260, 987, 292, 429, 248],
+        ["Top 5 categorias", 256, 564, 572, 222, 96, 556, 652, 230],
+        ["Top 5 UFs", 844, 564, 572, 222, 764, 556, 652, 230],
+    ];
+    for (const [name, x, y, width, height, newX, newY, newWidth, newHeight] of boxes) {
+        const box = directLayer(screen, name, "FRAME");
+        editExecutiveGeometry(ctx, box, { x, y, width, height },
+            { x: newX, y: newY, width: newWidth, height: newHeight });
+        const label = directLayer(box, "Área", "TEXT");
+        moveText(ctx, label, { width: width - 24 }, { width: newWidth - 24 });
+    }
+    ctx.undo.push(() => setMeta(screen, "exec_visual_revision", ""));
+    setMeta(screen, "exec_visual_revision", "2");
+}
+
+async function addExecutiveOverlay(ctx, expanded, sidebar) {
+    const overlay = await rectangle(ctx, expanded, "Área de fechamento · menu aberto", 232, 0, 1208, 810, "textPrimary");
+    overlay.opacity = .10;
+    setMeta(overlay, KEY, "executive/overlay");
+    ctx.nodes.set("executive/overlay", overlay);
+    expanded.appendChild(sidebar);
+    return overlay;
+}
+
+async function refineExecutiveScreens(ctx, expanded, compact, content, data, oldSpecs, newSpecs) {
+    const expandedSidebar = directLayer(expanded, "Sidebar expandida", "INSTANCE");
+    const compactSidebar = directLayer(compact, "Sidebar compacta", "INSTANCE");
+    const view = directLayer(compact, "Conteúdo compartilhado", "INSTANCE");
+    if (content.parent !== expanded || expanded.children.length !== 2 || compact.children.length !== 2
+        || (await view.getMainComponentAsync())?.id !== content.id) {
+        throw new Error("Estrutura das telas alterada. Revise a composição antes de atualizar.");
+    }
+    if (expanded.width !== 1440 || expanded.height !== 810 || compact.width !== 1440 || compact.height !== 810) {
+        throw new Error("Dimensões manuais das telas preservadas.");
+    }
+    // O master passa ao estado padrão. A instância existente passa ao estado sobreposto.
+    const originalContent = { x: content.x, y: content.y };
+    const originalView = { x: view.x, y: view.y };
+    for (const node of [content, view]) {
+        if (Math.abs(node.x - 256) > .1 || Math.abs(node.y - 24) > .1 || node.width !== 1160 || node.height !== 762) {
+            throw new Error("Posição ou dimensão manual do conteúdo preservada.");
+        }
+    }
+    ctx.undo.push(() => {
+        expanded.insertChild(0, expandedSidebar);
+        expanded.appendChild(content);
+        compact.insertChild(0, compactSidebar);
+        compact.appendChild(view);
+        Object.assign(content, originalContent);
+        Object.assign(view, originalView);
+    });
+    compact.appendChild(content);
+    expanded.insertChild(0, view);
+    editExecutiveGeometry(ctx, content, { width: 1160, height: 762 }, { x: 96, y: 24, width: 1320 });
+    await refineExecutiveHeaderAndKpis(ctx, content);
+    await refineExecutiveMonthly(ctx, directLayer(content, "Evolução comercial · monthly_performance", "FRAME"), data, oldSpecs, newSpecs);
+    await refineExecutiveGrowth(ctx, directLayer(content, "Crescimento comercial · comparable_years", "FRAME"), oldSpecs, newSpecs);
+    await refineExecutiveRanking(ctx, directLayer(content, "Categorias · category_performance", "FRAME"), oldSpecs, newSpecs, true);
+    await refineExecutiveRanking(ctx, directLayer(content, "UFs · state_performance", "FRAME"), oldSpecs, newSpecs, false);
+    editExecutiveGeometry(ctx, view, {}, { x: 96, y: 24, width: 1320, height: 762 });
+    await addExecutiveOverlay(ctx, expanded, expandedSidebar);
+    if (expanded.name === "Visão Executiva · Menu expandido") {
+        editExecutiveGeometry(ctx, expanded, {}, { name: "Visão Executiva · Menu expandido (sobreposição)" });
+    }
+    if (compact.name === "Visão Executiva · Menu compacto") {
+        editExecutiveGeometry(ctx, compact, {}, { name: "Visão Executiva · Menu compacto (padrão)" });
+    }
+    // Troca as posições apenas no arranjo original da galeria, preservando arranjos manuais.
+    if (expanded.x === 32 && expanded.y === 32 && compact.x === 32 && compact.y === 866) {
+        editExecutiveGeometry(ctx, expanded, { x: 32, y: 32 }, { y: 866 });
+        editExecutiveGeometry(ctx, compact, { x: 32, y: 866 }, { y: 32 });
+    }
+    ctx.undo.push(() => setMeta(content, "exec_visual_revision", ""));
+    setMeta(content, "exec_visual_revision", "2");
+    if (!ctx.created.includes(content)) ctx.updated++;
+}
+
+async function reviseCompactGridSpec(ctx) {
+    const sample = ctx.nodes.get("grid/desktop");
+    if (sample && getMeta(sample, "grid_visual_revision") !== "2") {
+        const content = directLayer(sample, "Conteúdo · 12 colunas", "FRAME");
+        const overlay = directLayer(sample, "Área reservada à navegação", "RECTANGLE");
+        const measure = directLayer(sample, "Medida", "TEXT");
+        const note = directLayer(content, "Dimensões de módulos", "FRAME");
+        const dimensions = directLayer(note, "Dimensões", "TEXT");
+        const header = directLayer(note, "Cabeçalho", "TEXT");
+        const oldDimensions = "Margem 24 · gutter 16 · coluna 82 px\n3 colunas: 278 px · 4: 376 px · 6: 572 px\n8: 768 px · 12: 1.160 px";
+        const oldHeader = "Cabeçalho 56 px · filtros 40 px · KPI 128 px";
+        if (dimensions.characters !== oldDimensions || header.characters !== oldHeader || measure.characters !== "232 px") {
+            throw new Error("Anotação manual preservada no grid do design system. Revise antes da atualização.");
+        }
+        editExecutiveGeometry(ctx, content, { x: 256, y: 24, width: 1160, height: 762 },
+            { x: COMPACT_GRID.x, width: COMPACT_GRID.contentWidth });
+        const labels = directLayers(content, "Número da coluna", 12);
+        for (let index = 0; index < GRID.columns; index++) {
+            const oldX = index * (GRID.columnWidth + GRID.gutter);
+            const x = index * (COMPACT_GRID.columnWidth + GRID.gutter);
+            editExecutiveGeometry(ctx, directLayer(content, "Coluna " + (index + 1), "RECTANGLE"),
+                { x: oldX, y: 0, width: GRID.columnWidth, height: 762 }, { x, width: COMPACT_GRID.columnWidth });
+            moveText(ctx, labels[index], { x: oldX + 12, y: 8 }, { x: x + 12 });
+        }
+        editExecutiveGeometry(ctx, overlay, { x: 0, y: 0, width: 232, height: 810 },
+            { x: 72, width: 160, opacity: .16 });
+        ctx.undo.push(() => sample.insertChild(0, overlay));
+        sample.appendChild(overlay);
+        moveText(ctx, measure, { x: 86, y: 24, width: 130 }, { x: 12, width: 48 });
+        editExecutiveGeometry(ctx, note, { width: 572, height: 160 }, { height: 184 });
+        for (const [node, text] of [
+            [measure, "72 px"],
+            [dimensions, "Margem 24 · gutter 16 · coluna 95,33 px\n3 colunas: 318 px · 4: 429 px · 6: 652 px\n8: 875 px · 12: 1.320 px\nExpansão: +160 px, sobreposição de 136 px do conteúdo"],
+            [header, "Cabeçalho 60 px · filtros 40 px · KPI 128 px"],
+        ]) {
+            const previous = node.characters;
+            ctx.undo.push(() => overrideText(ctx, node, previous));
+            await overrideText(ctx, node, text);
+        }
+        ctx.undo.push(() => setMeta(sample, "grid_visual_revision", ""));
+        setMeta(sample, "grid_visual_revision", "2");
+        ctx.updated++;
+    }
+    for (const [index] of NAV_ITEMS.entries()) {
+        for (const compact of [false, true]) {
+            const sidebar = ctx.nodes.get("nav/sidebar/" + index + "-" + compact);
+            if (!sidebar) continue;
+            const width = compact ? GRID.compact : GRID.expanded;
+            const legacy = "Barra lateral de " + width + " px. Área de dados permanece com posicionamento fixo de 232 px no Power BI.";
+            if (sidebar.description === legacy) {
+                ctx.undo.push(() => { sidebar.description = legacy; });
+                sidebar.description = "Barra lateral de " + width + " px. Conteúdo fixo em x=96; o menu expandido é uma sobreposição temporária no Power BI.";
+            }
+        }
+    }
+}
+
 async function runExecutive(ctx, page, data) {
-    const specs = executiveBindings(data);
+    // Atualiza os masters aprovados no próprio local da biblioteca antes de montar a tela.
+    const library = ctx.api.root.children.find(item => item.name === PAGE_NAMES[1]);
+    await ctx.api.setCurrentPageAsync(library);
+    await refineKpiCards(ctx);
+    await reviseCompactGridSpec(ctx);
+    for (const key of ["principal", "secundario", "numerico", "monetario"]) {
+        if (getMeta(executiveMaster(ctx, "kpi/cards/" + key), "kpi_visual_revision") !== "2") {
+            throw new Error("KPI com ajuste manual a revisar: " + key + ". O componente foi preservado.");
+        }
+    }
+    await prepareExecutiveRefinedStyles(ctx);
+    await ctx.api.setCurrentPageAsync(page);
+    const existingContent = ctx.nodes.get("executive/content");
+    const refined = existingContent && getMeta(existingContent, "exec_visual_revision") === "2";
+    const specs = executiveBindings(data, refined);
     const wireSection = ensureSection(ctx, page, "section/executive-wireframe", "Visão Executiva · Wireframe", 1680);
-    await tile(ctx, wireSection, "executive/wireframe", "FRAME", () => buildExecutiveWireframe(ctx, wireSection));
+    const wireframe = await tile(ctx, wireSection, "executive/wireframe", "FRAME", () => buildExecutiveWireframe(ctx, wireSection));
     const designSection = ensureSection(ctx, page, "section/executive-design", "Visão Executiva · Alta fidelidade", 2000);
+
     const expanded = await tile(ctx, designSection, "executive/expanded", "FRAME", async () => {
         const screen = frame(ctx, designSection, "Visão Executiva · Menu expandido", GRID.width, GRID.height);
         await fill(ctx, screen, "background");
-        placeInstance(ctx, screen, "nav/sidebar/0-false", "Sidebar expandida", 0, 0);
-        await buildExecutiveContent(ctx, screen, data, specs);
+        const sidebar = placeInstance(ctx, screen, "nav/sidebar/0-false", "Sidebar expandida", 0, 0);
+        if (refined) {
+            const view = instance(ctx, screen, existingContent, "Conteúdo compartilhado");
+            view.x = EXEC_REFINED_LAYOUT.content.x; view.y = EXEC_REFINED_LAYOUT.content.y;
+            await addExecutiveOverlay(ctx, screen, sidebar);
+            screen.insertChild(0, view);
+            screen.name = "Visão Executiva · Menu expandido (sobreposição)";
+        } else await buildExecutiveContent(ctx, screen, data, specs);
         return screen;
     });
     const content = ctx.nodes.get("executive/content");
-    if (!content || content.parent !== expanded || content.type !== "COMPONENT") {
+    if (!content || content.type !== "COMPONENT") {
         throw new Error("Conteúdo compartilhado da Visão Executiva movido ou ausente.");
     }
     const tooltip = await tile(ctx, designSection, "executive/tooltip-example", "FRAME", async () => {
@@ -459,8 +881,8 @@ async function runExecutive(ctx, page, data) {
         await bindExecutive(ctx, sample, "monthly/tooltip", specs);
         return node;
     });
-    await refreshExecutiveBindings(ctx, content, tooltip, data, specs);
-    await tile(ctx, designSection, "executive/compact", "FRAME", async () => {
+    const compact = await tile(ctx, designSection, "executive/compact", "FRAME", async () => {
+        if (refined) throw new Error("Estado compacto movido ou ausente; preserve o master no estado padrão.");
         const screen = frame(ctx, designSection, "Visão Executiva · Menu compacto", GRID.width, GRID.height);
         await fill(ctx, screen, "background");
         placeInstance(ctx, screen, "nav/sidebar/0-true", "Sidebar compacta", 0, 0);
@@ -468,5 +890,11 @@ async function runExecutive(ctx, page, data) {
         view.x = EXEC_LAYOUT.content.x; view.y = EXEC_LAYOUT.content.y;
         return screen;
     });
-    return expanded;
+    if (content.parent !== (refined ? compact : expanded)) throw new Error("Master de conteúdo movido.");
+    await refreshExecutiveBindings(ctx, content, tooltip, data, specs);
+    await refineExecutiveWireframe(ctx, wireframe);
+    if (!refined) {
+        await refineExecutiveScreens(ctx, expanded, compact, content, data, specs, executiveBindings(data, true));
+    }
+    return compact;
 }

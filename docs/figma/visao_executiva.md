@@ -11,13 +11,13 @@ O protótipo utiliza agregados da amostra histórica de compras de setembro de 2
 | C02 – Pedidos entregues | 96.478 | `executive_totals.orders_delivered` | Status entregue |
 | C06 – Ticket médio de produtos | R$ 137,04 | `executive_totals.average_ticket` | 96.478 entregues com preço |
 
-As quatro instâncias ocupam uma linha. O valor vendido é a soma dos preços dos itens de pedidos entregues, e o ticket usa somente pedidos entregues com preço conhecido. Pagamentos e fretes têm contratos próprios.
+As quatro instâncias responsivas de 318 × 128 px ocupam uma linha, com ícones no canto superior direito, valores em 32 px e contexto em 13 px. O valor vendido é a soma dos preços dos itens de pedidos entregues, e o ticket usa somente pedidos entregues com preço conhecido. Pagamentos e fretes têm contratos próprios.
 
 ## Evolução comercial
 
 O gráfico de colunas utiliza `monthly_performance`, com 26 meses cronologicamente ordenados e eixo em R$ mil. As alturas são calculadas a partir do valor monetário efetivamente registrado, em escala linear com base zero e quatro intervalos. Valores positivos menores que um pixel recebem um traço mínimo para permanecer visíveis. Um travessão sinaliza valor ausente e um zero explícito sinaliza soma conhecida igual a zero.
 
-Setembro a dezembro de 2016 e setembro a outubro de 2018 recebem faixas âmbar porque concentram somente 349 pedidos. Novembro de 2016 não tem registros, e setembro/outubro de 2018 têm pedidos sem produtos entregues. Os três meses têm valor vendido nulo. As baixas coberturas limitam a interpretação de possíveis quedas.
+Setembro a dezembro de 2016 e setembro a outubro de 2018 recebem faixas âmbar com 65% de opacidade porque concentram somente 349 pedidos. As colunas de 20 px, a grade suave e os eixos de 12 px reforçam a legibilidade. Novembro de 2016 não tem registros, e setembro/outubro de 2018 têm pedidos sem produtos entregues. Os três meses têm valor vendido nulo. As baixas coberturas limitam a interpretação de possíveis quedas.
 
 Cada camada de coluna contém em seu nome o mês, valor exato, pedidos entregues, ticket e eventual sinal de baixa cobertura. Um exemplo editável de tooltip mostra o pico observado de novembro de 2017, R$ 987.765,37, 7.289 entregues e ticket de R$ 135,51. O gráfico principal mantém apenas o valor vendido para dar espaço aos rankings e ao comparativo. As séries de pedidos e ticket também integram a fotografia e servem ao contexto do tooltip e à futura seleção de métricas. O comparativo apresenta as mudanças de volume e ticket na janela comparável.
 
@@ -53,7 +53,7 @@ Os cinco primeiros grupos acumulam 39,83% do valor total. A fonte é `category_p
 | RS | R$ 728.897,47 |
 | PR | R$ 666.063,51 |
 
-O ranking por `state_performance` usa a UF do cadastro associada à compra. Ambos os rankings mostram os cinco maiores valores, em barras horizontais ordenadas e valores exatos em reais. A escala de cada ranking começa em zero e é proporcional ao maior valor do seu próprio conjunto.
+O ranking por `state_performance` usa a UF do cadastro associada à compra. Ambos os rankings mostram os cinco maiores valores, em barras horizontais ordenadas de 12 px, com linhas espaçadas a cada 30 px e rótulos exatos em reais. As barras usam escala linear a partir de zero, proporcional ao maior valor de cada conjunto. A indicação de escala própria diferencia os dois rankings. Os valores monetários permitem comparação entre categorias e UFs, e os trilhos decorativos anteriores ficam ocultos.
 
 ## Filtros e contexto
 
@@ -67,6 +67,6 @@ A rotina `tools/figma-plugin/prepare_executive_data.py` chama `run_analytics()`,
 
 A atualização dos valores usa metadados de propriedade registrados em cada campo agregado. Os componentes, instâncias e seus IDs são reutilizados. Se houver alteração manual em um campo vinculado e uma nova fotografia exigir atualização, a operação preserva a fotografia anterior e identifica o campo para revisão. Ajustes de layout, cores e camadas não vinculados à atualização são mantidos. Reexecuções com a mesma fotografia reutilizam os elementos existentes.
 
-A estrutura foi conferida por testes com a API simulada e com os resultados reais. A renderização e a aprovação visual dependem da execução no arquivo Figma Desktop.
+A primeira versão foi gerada no Figma Desktop e conferida nas capturas de tela fornecidas na revisão. A atualização de tipografia, cartões, gráficos e navegação compacta padrão foi verificada na API simulada com a fotografia real, incluindo a migração da estrutura existente. A aprovação visual do refinamento depende de sua execução no editor.
 
 [Regras de negócio](../business_rules.md) · [Catálogo de indicadores](../kpi_dictionary.md) · [Relatório de negócio](../../reports/business_analysis_report.md) · [Wireframe e coordenadas](wireframes.md)

@@ -82,19 +82,36 @@ Inter é a fonte principal. O plugin verifica as fontes disponíveis e carrega a
 
 A navegação ativa usa um estilo local próprio (`Olist Analytics/Texto/Navegação ativa`), com prioridade para a disponibilidade do peso semibold. Isso permite preservar os estilos de botões e os demais componentes.
 
+### Estilos refinados do dashboard e dos cartões
+
+| Aplicação | Tamanho / linha (px) | Peso |
+| --- | --- | --- |
+| Título de página | 32 / 38 | Bold |
+| Subtítulo de página | 15 / 20 | Regular |
+| Título de gráfico | 18 / 24 | Semibold |
+| Texto e rótulos de gráficos | 13 / 18 | Regular |
+| Eixos e notas | 12 / 18 | Regular |
+| Valor principal e destaque de crescimento | 32 / 38 | Bold |
+| Rótulo de KPI | 13 / 18 | Medium |
+| Contexto de KPI | 13 / 18 | Regular |
+| Indicador auxiliar | 20 / 26 | Semibold |
+| Valor de ranking | 13 / 18 | Semibold |
+
+Os estilos dedicados preservam os estilos locais existentes.
+
 ## Grid e dimensões
 
 | Elemento | Medida (px) |
 | --- | --- |
 | Canvas desktop | 1440 × 810 |
 | Sidebar expandida / compacta | 232 / 72 × 810 |
-| Área nominal sem sidebar expandida | 1208 |
-| Área útil (x=256 até x=1416) | 1160 |
+| Área nominal sem sidebar compacta | 1368 |
+| Área útil (x=96 até x=1416) | 1320 |
 | Margens do conteúdo | 24 horizontal e vertical |
 | Altura útil (y=24 até y=786) | 762 |
-| Colunas | 12 × 82 |
+| Colunas | 12 × 95,33 (nominal) |
 | Espaçamento entre colunas/cartões | 16 |
-| Módulos de 3 / 4 / 6 / 8 / 12 colunas | 278 / 376 / 572 / 768 / 1160 |
+| Módulos de 3 / 4 / 6 / 8 / 12 colunas | 318 / 429 / 652 / 875 / 1320 |
 | Padding de cartão | 16 |
 | Escala de espaçamento | 4, 8, 16, 24, 32, 48, 64 |
 | Rádio de cartão / controle | 12 / 8 |
@@ -103,11 +120,11 @@ A navegação ativa usa um estilo local próprio (`Olist Analytics/Texto/Navega�
 | Margens verticais da sidebar | 24 |
 | Cabeçalho e rodapé da sidebar expandida / compacta | 64 / 96 e 44 / 48 |
 | Borda | 1 |
-| Cabeçalho / filtro / KPI | 56 / 40 / 128 |
+| Cabeçalho / filtro / KPI | 60 / 40 / 128 |
 | Item de navegação / ícone | 44 / 24 |
 | Sombra | x=0, y=2, desfoque 8, opacidade 6,5% |
 
-A área de conteúdo mantém a referência da navegação expandida também quando ela é compactada, permitindo posicionamento fixo no Power BI. O recolhimento libera espaço visual dentro da faixa reservada.
+O estado padrão usa a navegação compacta. A abertura expande o menu de 72 para 232 px, cobrindo temporariamente 136 px da área útil. O conteúdo mantém a origem x=96 e as mesmas dimensões nos dois estados. A área de fechamento de x=232 a x=1440 fica na camada superior do conteúdo apenas quando o menu está aberto. A biblioteca mantém o exemplar de KPI mestre de 278 px, com Auto Layout responsivo para 318 px no grid do relatório. Esse padrão será aplicado às três telas.
 
 ## Validação
 
