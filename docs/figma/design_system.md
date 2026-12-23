@@ -1,0 +1,107 @@
+# Design system
+
+Olist Analytics é um estudo de caso de Análise de Dados e Business Intelligence. A identidade possui assinatura tipográfica própria, símbolo de três barras ascendentes, navegação violeta, superfície branca, fundo lilás suave e uma composição modular. O nome e o símbolo identificam o projeto de portfólio.
+
+Referências de direção visual: [Sales Analytics Dashboard](https://www.figma.com/pt-br/comunidade/file/1482986452302040195/sales-analytics-dashboard) · [E-commerce Dashboard Web App](https://www.figma.com/pt-br/comunidade/file/1540047489264957554/e-commerce-dashboard-web-app).
+
+## Organização do arquivo
+
+| Página | Conteúdo |
+| --- | --- |
+| 01 — Referências | Inspirações e imagens adicionadas manualmente |
+| 02 — Design System | Identidade visual, cores e tokens, tipografia, grid e espaçamento, ícones, navegação, cartões de KPI, botões e filtros, gráficos e tabelas, estados e informações contextuais |
+| 03 — Dashboard | Área destinada às três telas analíticas |
+
+O plugin possui um comando de validação separado para verificar a criação nativa em uma seção temporária na página de design system. O gerador prepara a biblioteca de componentes e o exemplo de grid.
+
+## Cores
+
+| Token | HEX | Uso |
+| --- | --- | --- |
+| sidebar | #4C3AC7 | Navegação, início do gradiente |
+| primary | #6950DB | Destaques e fim do gradiente |
+| secondary | #A69AF5 | Apoio visual |
+| primarySubtle | #EFEBFC | Seleção de filtro e fundos suaves |
+| background | #F5F4FA | Fundo |
+| surface | #FFFFFF | Cartões e texto sobre violeta |
+| textPrimary | #201D2B | Texto principal |
+| textSecondary | #6B677C | Texto secundário, escurecido para legibilidade |
+| border | #E7E4EF | Bordas e linhas auxiliares |
+| selected | #3826A5 | Navegação selecionada, acompanhada de contorno |
+| hover | #5846CD | Navegação em hover |
+| disabledSurface | #EFEDF5 | Controle indisponível |
+| disabledText | #6B677C | Texto de controle indisponível |
+| success / successSubtle | #16734C / #E9F7EE | Sucesso |
+| warning / warningSubtle | #855300 / #FFF4DC | Atenção |
+| error / errorSubtle | #B02F45 / #FCECEF | Erro |
+| info / infoSubtle | #235C9F / #EAF2FC | Informação |
+| logisticsAdverse | #B02F45 | Desempenho logístico desfavorável |
+| chart1 a chart6 | #6950DB, #087D77, #996000, #2D67A6, #A54172, #70697E | Séries categóricas |
+
+Estilos locais documentam cada cor, o gradiente linear e a sombra. Quando a API permite, uma coleção de variáveis possui um modo, com tokens de cor e espaçamento. Os estilos oferecem a alternativa nativa se as variáveis estiverem indisponíveis.
+
+O contraste foi calculado pela luminância relativa sRGB. Valores de referência na paleta implementada:
+
+| Combinação | Razão |
+| --- | ---: |
+| Branco / sidebar | 7,67:1 |
+| Branco / primary | 5,57:1 |
+| Branco / hover | 6,62:1 |
+| Branco / selected | 10,56:1 |
+| Texto secundário / branco | 5,45:1 |
+| Texto secundário / background | 4,98:1 |
+| Sucesso / fundo semântico | 5,29:1 |
+| Atenção / fundo semântico | 5,94:1 |
+| Erro / fundo semântico | 5,51:1 |
+| Informação / fundo semântico | 6,00:1 |
+| Texto desabilitado / fundo desabilitado | 4,69:1 |
+
+O gradiente do KPI vai de sidebar a primary e utiliza texto branco. Estados incluem rótulos, ícones ou contornos. Gráficos devem ter legenda e contexto legíveis.
+
+## Tipografia
+
+Inter é a fonte principal. O plugin verifica as fontes disponíveis e carrega as necessárias antes de alterar textos. Segoe UI, Roboto e Arial são alternativas locais. Para Power BI, Segoe UI é a principal alternativa de reprodução.
+
+| Estilo | Tamanho / linha (px) | Peso |
+| --- | --- | --- |
+| Título de página | 26 / 32 | Bold |
+| Subtítulo | 14 / 20 | Regular |
+| Título de seção | 20 / 26 | Semibold |
+| Título de gráfico | 16 / 22 | Semibold |
+| Valor de KPI | 28 / 34 | Bold |
+| Rótulo de KPI | 12 / 16 | Medium |
+| Texto padrão | 14 / 20 | Regular |
+| Texto secundário | 12 / 18 | Regular |
+| Eixos e legendas | 11 / 16 | Regular |
+| Tooltip | 12 / 18 | Medium |
+| Nota metodológica | 11 / 16 | Regular |
+| Controle | 12 / 16 | Semibold |
+
+## Grid e dimensões
+
+| Elemento | Medida (px) |
+| --- | --- |
+| Canvas desktop | 1440 × 810 |
+| Sidebar expandida / compacta | 232 / 72 × 810 |
+| Área nominal sem sidebar expandida | 1208 |
+| Área útil (x=256 até x=1416) | 1160 |
+| Margens do conteúdo | 24 horizontal e vertical |
+| Altura útil (y=24 até y=786) | 762 |
+| Colunas | 12 × 82 |
+| Espaçamento entre colunas/cartões | 16 |
+| Módulos de 3 / 4 / 6 / 8 / 12 colunas | 278 / 376 / 572 / 768 / 1160 |
+| Padding de cartão | 16 |
+| Escala de espaçamento | 4, 8, 16, 24, 32, 48, 64 |
+| Rádio de cartão / controle | 12 / 8 |
+| Borda | 1 |
+| Cabeçalho / filtro / KPI | 56 / 40 / 128 |
+| Item de navegação / ícone | 44 / 24 |
+| Sombra | x=0, y=2, desfoque 8, opacidade 6,5% |
+
+A área de conteúdo mantém a referência da navegação expandida também quando ela é compactada, permitindo posicionamento fixo no Power BI. O recolhimento libera espaço visual dentro da faixa reservada.
+
+## Validação
+
+As definições de cores, dimensões e componentes estão implementadas em JavaScript. As razões de contraste, o grid e a lógica de geração e reexecução são verificáveis no ambiente local. A inspeção da biblioteca nativa, ajuste de tipografia, alinhamentos e validação de importação dependem da execução no Figma Desktop.
+
+[Componentes](components.md) · [Compatibilidade Power BI](powerbi_compatibility.md) · [Guia do plugin](plugin_setup.md)

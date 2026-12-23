@@ -1,0 +1,48 @@
+# Preparação e validação do plugin Figma
+
+O plugin clássico local foi desenvolvido para Figma Desktop com JavaScript puro. Não requer publicação, instalação de dependências, serviços externos ou credenciais. O arquivo utiliza o limite de três páginas do plano Starter, estilos locais, uma coleção com um modo quando disponível e componentes locais.
+
+## Importar
+
+1. Abra o Figma Desktop e entre na conta com acesso de edição ao arquivo de design.
+2. Crie ou abra um arquivo Figma Design com o nome exato **Olist Analytics — Dashboard UI Design**.
+3. Acesse o menu **Plugins → Development → Import plugin from manifest…** (em algumas versões, pelo menu de contexto do canvas ou pelo menu principal).
+4. Selecione `tools/figma-plugin/manifest.json` na raiz deste repositório.
+5. Se o editor exigir um identificador de desenvolvimento atribuído pelo Figma, use **Plugins → Development → New Plugin…**, escolha um plugin Figma Design, localize o `id` no manifesto gerado pelo editor e substitua apenas o campo `id` no manifesto deste plugin. O ID identifica o plugin, preservando os demais campos e o acesso à rede desabilitado. É possível usar uma cópia local dos dois arquivos para essa configuração.
+
+O nome do arquivo é verificado antes de criar elementos. Páginas com os três nomes esperados serão reutilizadas; páginas sem conteúdo poderão ser renomeadas automaticamente. Páginas desconhecidas que contenham elementos exigem identificação manual, e a presença de uma quarta página interrompe a execução para evitar perda de conteúdo.
+
+## Executar a validação
+
+1. Com o arquivo aberto no editor, acesse **Plugins → Development → Olist Analytics — Design System → 01 · Validar elementos nativos**.
+2. Aguarde a mensagem de conclusão do plugin.
+3. Confirme a presença de exatamente três páginas: `01 — Referências`, `02 — Design System` e `03 — Dashboard`.
+4. Na página de design system, localize **Validação · elementos nativos**. A seção deve conter um conjunto de duas variantes de botão, um frame com Auto Layout, textos editáveis, uma instância e um estilo local de cor.
+5. Selecione a instância para conferir a possibilidade de alternar seu estado e editar texto. Confira também o estilo local `Olist Analytics/Cor/teste`.
+6. Execute o mesmo comando novamente. A mensagem deve indicar zero novos objetos em uma segunda execução sem mudanças estruturais. Verifique que o conteúdo manual e a seção de validação permanecem únicos.
+
+Registre a mensagem de conclusão e uma captura da seção com as camadas ou forneça o link de visualização do arquivo. A execução real e a inspeção visual são necessárias para confirmar a compatibilidade do ambiente.
+
+## Gerar a biblioteca
+
+Após a validação do teste, use **02 · Gerar ou completar Design System** dentro do mesmo arquivo. O plugin organiza os dez grupos de componentes em seções, reutiliza recursos existentes e mantém a página Dashboard disponível. A seção de validação pode permanecer ou ser removida manualmente quando a conferência terminar.
+
+## Estratégia de reexecução e atualização
+
+O plugin identifica os elementos gerados por uma chave estável em metadados compartilhados do documento (`olistanalyticsui/stable_id`). Utiliza esses metadados para seções, frames de amostra, conjuntos, variantes, estilos e variáveis. A identificação independe dos nomes de camada e do ID de desenvolvimento do manifesto.
+
+- Elementos gerados com a chave e tipo esperados são reutilizados. Textos, nomes, posições, componentes e propriedades ajustadas manualmente são preservados.
+- Componentes ou variantes ausentes são gerados com as definições atuais. Novas amostras são colocadas após o conteúdo existente; a ampliação que colidir com outra seção ou conjunto interrompe o processo.
+- Alterações de definição de estilo ou variável são aplicadas somente quando o recurso mantém o valor registrado na última aplicação. Se houve edição manual, ela é preservada e uma divergência pode ser informada na mensagem.
+- Recursos e nós manuais sem identificador são mantidos. Cópias com identificadores repetidos ou elementos gerados movidos para local incompatível exigem resolução manual antes da atualização.
+- Uma falha tenta restaurar nomes e ordem das páginas e valores alterados, removendo apenas os objetos criados pela execução corrente. O Figma também oferece seu histórico de desfazer.
+
+O modo de atualização é conservador: uma mudança no construtor de um componente existente exige revisão deliberada do master. Recursos vinculados a estilos ou variáveis acompanham as mudanças nesses recursos. O plugin preenche o que está ausente e reutiliza o que já foi gerado.
+
+## Limitações e validação
+
+O MCP conectado permite consulta conforme as permissões da conta, mas a escrita no canvas não foi disponibilizada para a sessão Starter. A alternativa é a execução local do plugin com acesso de edição ao arquivo. O plugin verifica o editor, modo, nome, páginas e fontes antes de gerar. Se o acesso a variáveis locais falhar, utiliza estilos locais.
+
+Os testes automatizados do plugin usam uma simulação da API para verificar fluxos, idempotência, preservação e recuperação de erros. Fontes efetivamente carregadas, renderização, variantes e aceitação do manifesto requerem confirmação no Figma Desktop.
+
+Documentação oficial: [Manifesto](https://developers.figma.com/docs/plugins/manifest/) · [Plugin clássico de desenvolvimento](https://help.figma.com/hc/en-us/articles/360042786733-Create-a-classic-plugin-for-development) · [Páginas do Figma](https://help.figma.com/hc/en-us/articles/360038511293-Create-and-manage-pages) · [Variáveis](https://developers.figma.com/docs/plugins/working-with-variables/) · [Metadados compartilhados](https://developers.figma.com/docs/plugins/api/properties/nodes-setsharedplugindata/).
