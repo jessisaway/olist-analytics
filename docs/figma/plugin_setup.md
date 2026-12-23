@@ -33,6 +33,26 @@ Com o plugin já importado, abra o arquivo de design no Figma Desktop e execute 
 
 Confira a seção **06 · Navegação**, incluindo as duas versões de sidebar, os estados dos itens e o controle integrado ao cabeçalho. Se houver um aviso de ajuste manual preservado, o componente indicado precisa de revisão pontual antes de ser atualizado. O plugin conserva sua identidade, e a biblioteca pode continuar a ser utilizada. A execução local do refinamento e a inspeção visual são necessárias para validar o resultado real.
 
+## Gerar ou atualizar a Visão Executiva
+
+Com o modelo dimensional disponível localmente, execute na raiz do repositório:
+
+```sh
+python tools/figma-plugin/prepare_executive_data.py
+```
+
+Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponíveis. A preparação executa as consultas aprovadas em memória, verifica as reconciliações e empacota a fotografia agregada em `.tools/figma-dashboard/code.js` e `.tools/figma-dashboard/manifest.json`. Esses arquivos são locais e ignorados pelo Git. A cópia mantém o mesmo ID de desenvolvimento e os três comandos do plugin, com rede desabilitada.
+
+1. No Figma Desktop, abra o arquivo **Olist Analytics — Dashboard UI Design**.
+2. Importe `.tools/figma-dashboard/manifest.json` pelo menu **Plugins → Development → Import plugin from manifest…**. Caso o editor mantenha o registro anterior, selecione novamente o manifesto gerado para atualizar o caminho do plugin.
+3. Execute **03 · Gerar ou atualizar Visão Executiva**. Caso a navegação aprovada ainda não tenha sido atualizada, execute o comando 02 uma vez.
+4. Na página **03 — Dashboard**, confira as seções de wireframe e alta fidelidade, os frames de 1440 × 810 px com os menus expandido e compacto e a amostra de tooltip.
+5. Execute o comando 03 novamente. Com a fotografia e os componentes existentes, devem ser informados zero novos objetos e zero recursos atualizados.
+
+Ao atualizar os dados, execute novamente o preparador Python e o comando 03 no mesmo arquivo Figma. A preparação falha se os resultados não conciliarem. A atualização preserva os identificadores e somente reaplica os campos agregados quando a fotografia muda e os campos mantêm os valores registrados anteriormente. Divergência manual interrompe a atualização para evitar a mistura de fotografias. A geração não cria novas páginas nem recria os componentes aprovados.
+
+[Wireframe e coordenadas](wireframes.md) · [Resultados e limitações](visao_executiva.md) · [Especificação Power BI](powerbi_ui_spec.md)
+
 ## Estratégia de reexecução e atualização
 
 O plugin identifica os elementos gerados por uma chave estável em metadados compartilhados do documento (`olistanalyticsui/stable_id`). Utiliza esses metadados para seções, frames de amostra, conjuntos, variantes, estilos e variáveis. A identificação independe dos nomes de camada e do ID de desenvolvimento do manifesto.

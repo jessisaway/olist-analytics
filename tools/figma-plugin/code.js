@@ -1437,16 +1437,32 @@ async function runPlugin(api) {
     const ctx = createContext(api);
     try {
         const command = api.command || "test";
-        if (!["test", "design"].includes(command)) throw new Error("Comando do plugin desconhecido.");
+        if (!["test", "design", "executive"].includes(command)) throw new Error("Comando do plugin desconhecido.");
         const plan = await preflight(ctx);
-        const page = await preparePages(ctx, plan);
-        const testOnly = command === "test";
-        await prepareStyles(ctx, testOnly);
-        const section = testOnly ? await runTest(ctx, page) : await runDesign(ctx, page);
+        let page;
+        let section;
+        if (command === "executive") {
+            if (typeof runExecutive !== "function") {
+                throw new Error("Execute tools/figma-plugin/prepare_executive_data.py e importe o manifesto local gerado.");
+            }
+            const data = executiveSnapshot();
+            if (plan.assignment.size !== PAGE_NAMES.length) {
+                throw new Error("Gere o design system nas três páginas aprovadas antes de criar a Visão Executiva.");
+            }
+            prepareExecutiveLibrary(ctx);
+            page = plan.assignment.get(PAGE_NAMES[2]);
+            await api.setCurrentPageAsync(page);
+            section = await runExecutive(ctx, page, data);
+        } else {
+            page = await preparePages(ctx, plan);
+            const testOnly = command === "test";
+            await prepareStyles(ctx, testOnly);
+            section = testOnly ? await runTest(ctx, page) : await runDesign(ctx, page);
+        }
         page.selection = [section];
         api.viewport.scrollAndZoomIntoView([section]);
         const result = { ok: true, created: ctx.created.length, reused: ctx.reused, updated: ctx.updated, warnings: ctx.warnings };
-        const title = testOnly ? "Validação nativa" : "Design System";
+        const title = command === "executive" ? "Visão Executiva" : command === "test" ? "Validação nativa" : "Design System";
         const message = title + ": " + result.created + " objetos criados, " + result.reused + " reutilizados, " +
             result.updated + " recursos atualizados." + (result.warnings.length ? " Avisos: " + result.warnings.join(" | ") : "");
         console.log(message);

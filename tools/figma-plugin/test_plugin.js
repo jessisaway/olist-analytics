@@ -363,10 +363,143 @@ async function runPluginTests(code) {
     return testResults;
 }
 
+async function runExecutiveTests(code, sourceCode) {
+    const create = source => new Function("console", source + "\nreturn {runPlugin,getMeta,setMeta};")({log() {}, error() {}});
+    const {runPlugin, getMeta, setMeta, executiveSnapshot, executiveBindings, snapshot, readExecutiveBinding} =
+        new Function("console", code + "\nreturn {runPlugin,getMeta,setMeta,executiveSnapshot,executiveBindings,snapshot,readExecutiveBinding};")({log() {}, error() {}});
+    const data = executiveSnapshot();
+    const specs = executiveBindings(data);
+    const results = [];
+    const api = createMock();
+    api.command = "executive";
+    const missing = await create(sourceCode).runPlugin(api);
+    assert(!missing.ok && missing.error.includes("prepare_executive_data.py") && api.root.children.length === 1,
+        "Comando sem fotografia deve orientar a preparação sem modificar páginas");
+
+    api.command = "design";
+    assert((await runPlugin(api)).ok, "Biblioteca para o teste da Visão Executiva");
+    const ds = api.root.children[1];
+    const originalLibrary = ds.findAll(() => true).map(node => node.id).join(",");
+    const manual = api.createRectangle();
+    manual.name = "Conteúdo manual";
+    api.root.children[2].appendChild(manual);
+    const managed = key => api.root.findOne(node => getMeta(node) === key && node.type !== "INSTANCE");
+    api.command = "executive";
+    let result = await runPlugin(api);
+    assert(result.ok, "Visão Executiva: " + result.error);
+    const wire = managed("executive/wireframe");
+    const expanded = managed("executive/expanded");
+    const compact = managed("executive/compact");
+    const content = managed("executive/content");
+    const tooltip = managed("executive/tooltip-example");
+    for (const node of [wire, expanded, compact]) assert(node.type === "FRAME" && node.width === 1440 && node.height === 810,
+        "Frame 1440 × 810: " + node.name);
+    assert(api.root.children.length === 3 && api.root.children[2].children.length === 3
+        && api.root.children[2].children.includes(manual) && ds.findAll(() => true).map(n => n.id).join(",") === originalLibrary,
+        "Páginas, referências manuais e biblioteca preservadas");
+    assert(expanded.children[0].type === "INSTANCE" && expanded.children[0].mainComponent === managed("nav/sidebar/0-false")
+        && compact.children[0].mainComponent === managed("nav/sidebar/0-true"), "Sidebars reutilizadas");
+    assert(compact.children[1].type === "INSTANCE" && compact.children[1].mainComponent === content
+        && compact.children[1].x === content.x && compact.children[1].y === content.y,
+        "Conteúdo fixo compartilhado pelos dois estados");
+    const kpiKeys = ["principal", "secundario", "numerico", "monetario"];
+    const kpis = content.children.filter(n => n.type === "INSTANCE" && n.name.startsWith("C0"));
+    assert(kpis.length === 4 && kpis.every((node, i) => node.mainComponent === managed("kpi/cards/" + kpiKeys[i])),
+        "Quatro instâncias dos KPIs aprovados");
+    const bound = new Map();
+    for (const root of [content, tooltip]) for (const n of root.findAll(child => Boolean(getMeta(child, "exec_binding")))) {
+        const key = getMeta(n, "exec_binding");
+        assert(!bound.has(key), "Campo agregado único");
+        bound.set(key, n);
+    }
+    assert(bound.size === specs.size && [...specs].every(([key, spec]) =>
+        getMeta(bound.get(key), "exec_applied") === snapshot(readExecutiveBinding(bound.get(key), spec))), "Campos vinculados à fotografia");
+    const actualText = key => bound.get(key).characters;
+    assert(readExecutiveBinding(bound.get("kpi/value"), specs.get("kpi/value")).values.Valor === "R$ 13,22 mi"
+        && readExecutiveBinding(bound.get("kpi/placed"), specs.get("kpi/placed")).values.Valor === "99.441"
+        && readExecutiveBinding(bound.get("kpi/delivered"), specs.get("kpi/delivered")).values.Valor === "96.478"
+        && readExecutiveBinding(bound.get("kpi/ticket"), specs.get("kpi/ticket")).values.Valor === "R$ 137,04",
+        "KPIs com resultados reais");
+    assert(data.months.length === 26 && bound.get("monthly/201611/marker").visible
+        && !bound.get("monthly/201611/bar").visible
+        && !bound.get("monthly/201809/bar").visible && bound.get("monthly/201810/coverage").visible,
+        "Série mensal com lacunas e baixa cobertura");
+    assert(actualText("growth/value") === "+141,13%" && actualText("growth/volume") === "+139,94%"
+        && actualText("growth/ticket") === "+0,49%" && actualText("growth/effects") === "Volume 99,16%  ·  Ticket 0,84%"
+        && actualText("categories/share") === "Top 5 · 39,83%"
+        && actualText("states/0/label") === "SP", "Crescimento e rankings reais");
+    results.push("Visão Executiva nativa, três frames, instâncias e agregados reais");
+
+    // A simulação não reproduz o motor de Auto Layout do Figma. Nas camadas posicionadas
+    // explicitamente, estima-se a altura do texto pelo estilo e largura para conferir limites.
+    const textBounds = node => {
+        const style = api.allResources().find(item => item.id === node.textStyleId);
+        const size = style?.fontSize ?? node.fontSize ?? 12;
+        const line = style?.lineHeight?.value ?? node.lineHeight?.value ?? 18;
+        const lines = node.characters.split("\n").reduce((sum, value) =>
+            sum + Math.max(1, Math.ceil(value.length * size * .54 / node.width)), 0);
+        return lines * line;
+    };
+    const bounds = node => ({x: node.x, y: node.y, w: node.width, h: node.type === "TEXT" ? textBounds(node) : node.height});
+    const intersects = (a,b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    function checkBounds(parent) {
+        for (const node of parent.children.filter(n => n.visible)) {
+            const b = bounds(node);
+            assert(b.x >= -.01 && b.y >= -.01 && b.x + b.w <= parent.width + .01 && b.y + b.h <= parent.height + .01,
+                "Camada fora dos limites: " + parent.name + " / " + node.name + " " + JSON.stringify(b));
+        }
+    }
+    function checkOverlap(nodes) {
+        for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
+            assert(!intersects(bounds(nodes[i]),bounds(nodes[j])), "Sobreposição: " + nodes[i].name + " / " + nodes[j].name);
+        }
+    }
+    for (const parent of [wire, expanded, compact, content, tooltip]) checkBounds(parent);
+    checkOverlap(content.children);
+    checkOverlap(expanded.children);
+    checkOverlap(compact.children);
+    for (const card of content.children.filter(n => n.type === "FRAME")) {
+        checkBounds(card);
+        // Grades, faixas de cobertura, barras e seus fundos se sobrepõem por definição.
+        checkOverlap(card.children.filter(n => n.type === "TEXT" && n.visible));
+    }
+    const count = api.root.findAll(() => true).length;
+    const previousName = content.name;
+    content.name = "Ajuste manual no master";
+    result = await runPlugin(api);
+    assert(result.ok && result.created === 0 && result.updated === 0 && api.root.findAll(() => true).length === count
+        && content.name === "Ajuste manual no master" && managed("executive/expanded") === expanded, "Reexecução preserva IDs e edições manuais");
+    results.push("Limites e alinhamentos do layout explícito, segundo estado fixo e reexecução");
+
+    // Simula uma representação anterior do mesmo valor real, sem inventar resultados de negócio.
+    const value = bound.get("kpi/value");
+    const valueText = value.findOne(n => n.type === "TEXT" && n.name === "Valor");
+    valueText.characters = "R$ 13.221.498,11";
+    setMeta(value, "exec_applied", snapshot(readExecutiveBinding(value, specs.get("kpi/value"))));
+    setMeta(content, "exec_snapshot", "formatação anterior da mesma fotografia");
+    result = await runPlugin(api);
+    assert(result.ok && result.created === 0 && result.updated === 1 && valueText.characters === "R$ 13,22 mi"
+        && managed("executive/content") === content, "Atualização de campo agregado em lugar");
+    valueText.characters = "Anotação manual";
+    setMeta(content, "exec_snapshot", "fotografia anterior");
+    result = await runPlugin(api);
+    assert(!result.ok && result.error.includes("Campo agregado alterado manualmente") && valueText.characters === "Anotação manual"
+        && api.root.findAll(() => true).length === count, "Atualização em conflito deve preservar a fotografia anterior");
+    content.name = previousName;
+    results.push("Atualização agregada sem substituir componentes e proteção de alterações manuais");
+    return results;
+}
+
 if (typeof module !== "undefined" && typeof require !== "undefined" && require.main === module) {
     const fs = require("node:fs");
     const path = require("node:path");
-    runPluginTests(fs.readFileSync(path.join(__dirname, "code.js"), "utf8"))
-        .then(results => { for (const title of results) console.log("OK · " + title); })
+    const source = fs.readFileSync(path.join(__dirname, "code.js"), "utf8");
+    const bundled = path.join(__dirname, "../../.tools/figma-dashboard/code.js");
+    runPluginTests(source)
+        .then(async results => {
+            if (!fs.existsSync(bundled)) throw new Error("Execute prepare_executive_data.py antes dos testes da Visão Executiva.");
+            const executive = await runExecutiveTests(fs.readFileSync(bundled, "utf8"), source);
+            for (const title of [...results, ...executive]) console.log("OK · " + title);
+        })
         .catch(error => { console.error(error); process.exitCode = 1; });
 }

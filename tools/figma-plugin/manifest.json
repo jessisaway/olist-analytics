@@ -20,6 +20,10 @@
     {
       "name": "02 · Gerar ou completar Design System",
       "command": "design"
+    },
+    {
+      "name": "03 · Gerar ou atualizar Visão Executiva",
+      "command": "executive"
     }
   ]
 }
