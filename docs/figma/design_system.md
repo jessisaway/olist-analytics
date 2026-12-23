@@ -102,6 +102,6 @@ A área de conteúdo mantém a referência da navegação expandida também quan
 
 ## Validação
 
-As definições de cores, dimensões e componentes estão implementadas em JavaScript. As razões de contraste, o grid e a lógica de geração e reexecução são verificáveis no ambiente local. A inspeção da biblioteca nativa, ajuste de tipografia, alinhamentos e validação de importação dependem da execução no Figma Desktop.
+As definições de cores, dimensões e componentes estão implementadas em JavaScript. As razões de contraste, o grid e a lógica de geração e reexecução foram verificados no ambiente local. A execução no Figma Desktop foi confirmada e a inspeção por MCP identificou as dez seções da biblioteca, 101 componentes mestres (incluindo os dois de validação), estilos locais, variáveis e Inter. As amostras de navegação, KPIs, controles, gráficos e estados contextuais foram inspecionadas visualmente. A reexecução reportou zero novos objetos.
 
 [Componentes](components.md) · [Compatibilidade Power BI](powerbi_compatibility.md) · [Guia do plugin](plugin_setup.md)

@@ -21,4 +21,4 @@ Em um ambiente com Node.js disponível, execute na raiz do repositório:
 node tools/figma-plugin/test_plugin.js
 ```
 
-O teste utiliza apenas JavaScript e módulos nativos do Node.js para leitura do código. A validação automatizada usa uma API simulada e a conferência de contraste e grid. A execução real, a aparência e as permissões de escrita dependem da validação no Figma Desktop.
+O teste utiliza apenas JavaScript e módulos nativos do Node.js para leitura do código. A validação automatizada usa uma API simulada e a conferência de contraste e grid. A execução real foi confirmada no Figma Desktop com o plano Starter, incluindo a geração da biblioteca e a reexecução com zero novos objetos. A inspeção por MCP verificou a estrutura nativa, estilos, variáveis e amostras visuais.
