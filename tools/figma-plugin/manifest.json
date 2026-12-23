@@ -1,0 +1,25 @@
+{
+  "name": "Olist Analytics — Design System",
+  "id": "olist-analytics-local-development",
+  "api": "1.0.0",
+  "editorType": [
+    "figma"
+  ],
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  },
+  "menu": [
+    {
+      "name": "01 · Validar elementos nativos",
+      "command": "test"
+    },
+    {
+      "name": "02 · Gerar ou completar Design System",
+      "command": "design"
+    }
+  ]
+}
