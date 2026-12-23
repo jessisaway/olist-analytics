@@ -27,6 +27,12 @@ Registre a mensagem de conclusão e uma captura da seção com as camadas ou for
 
 Após a validação do teste, use **02 · Gerar ou completar Design System** dentro do mesmo arquivo. O plugin organiza os dez grupos de componentes em seções, reutiliza recursos existentes e mantém a página Dashboard disponível. A seção de validação pode permanecer ou ser removida manualmente quando a conferência terminar.
 
+## Atualizar a navegação existente
+
+Com o plugin já importado, abra o arquivo de design no Figma Desktop e execute novamente **02 · Gerar ou completar Design System**. Em uma biblioteca completa com a navegação original, espera-se a criação de um estilo de texto local dedicado à navegação ativa e a atualização de 26 variantes existentes, sem criação de novos componentes. A próxima execução deve reportar zero novos objetos e zero recursos atualizados.
+
+Confira a seção **06 · Navegação**, incluindo as duas versões de sidebar, os estados dos itens e o controle integrado ao cabeçalho. Se houver um aviso de ajuste manual preservado, o componente indicado precisa de revisão pontual antes de ser atualizado. O plugin conserva sua identidade, e a biblioteca pode continuar a ser utilizada. A execução local do refinamento e a inspeção visual são necessárias para validar o resultado real.
+
 ## Estratégia de reexecução e atualização
 
 O plugin identifica os elementos gerados por uma chave estável em metadados compartilhados do documento (`olistanalyticsui/stable_id`). Utiliza esses metadados para seções, frames de amostra, conjuntos, variantes, estilos e variáveis. A identificação independe dos nomes de camada e do ID de desenvolvimento do manifesto.
@@ -37,7 +43,7 @@ O plugin identifica os elementos gerados por uma chave estável em metadados com
 - Recursos e nós manuais sem identificador são mantidos. Cópias com identificadores repetidos ou elementos gerados movidos para local incompatível exigem resolução manual antes da atualização.
 - Uma falha tenta restaurar nomes e ordem das páginas e valores alterados, removendo apenas os objetos criados pela execução corrente. O Figma também oferece seu histórico de desfazer.
 
-O modo de atualização é conservador: uma mudança no construtor de um componente existente exige revisão deliberada do master. Recursos vinculados a estilos ou variáveis acompanham as mudanças nesses recursos. O plugin preenche o que está ausente e reutiliza o que já foi gerado.
+O modo de atualização é conservador. Mudanças em construtores exigem revisão deliberada do master ou uma atualização específica. Para a navegação, a revisão visual é registrada no metadado `nav_visual_revision` e aplicada uma vez aos 26 componentes cujas propriedades correspondam à estrutura anterior. A operação altera somente as propriedades de navegação envolvidas no refinamento e move a instância existente do controle para o cabeçalho. O texto anterior do controle de recolhimento é ocultado, preservando sua camada. Divergências nas propriedades gerenciadas são sinalizadas e preservadas. Os IDs estáveis, variantes, instâncias, nomes e demais elementos existentes continuam disponíveis. Recursos vinculados a estilos ou variáveis acompanham as mudanças nesses recursos.
 
 ## Limitações e validação
 

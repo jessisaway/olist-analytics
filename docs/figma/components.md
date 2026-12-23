@@ -10,7 +10,9 @@ Os componentes são destinados às três páginas analíticas descritas em [Requ
 - Controle de menu com duas variantes (expandir e recolher).
 - Sidebar com seis variantes (expandida/compacta × página selecionada), identidade e identificação do estudo de caso.
 
-As três opções são Visão Executiva, Produtos e Clientes e Logística e Satisfação. A seleção é identificada com fundo e contorno. A navegação compacta utiliza os mesmos ícones e prevê identificação por tooltip na implementação.
+As três opções são Visão Executiva, Produtos e Clientes e Logística e Satisfação. O item ativo usa uma sobreposição branca de 18% sobre o violeta da sidebar, com texto semibold e sem contorno. Os estados padrão e hover usam texto regular. A navegação compacta utiliza os mesmos ícones, fundos e estados, com identificação por tooltip na implementação.
+
+O controle de expansão/recolhimento mede 32 × 32 px, com ícone de 24 px e fundo `hover`. Ele fica no cabeçalho junto ao símbolo e nome do estudo na versão expandida, e abaixo do símbolo na versão compacta. A sidebar mantém 232/72 × 810 px, com raios de 20/16 px, margens verticais de 24 px, margens horizontais de 16/12 px e intervalo de 8 px entre itens. Os cabeçalhos medem 64/96 px, e os rodapés, 44/48 px, respectivamente. Os estados e o contexto de estudo de caso permanecem disponíveis.
 
 ## Cartões de KPI
 

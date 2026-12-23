@@ -153,9 +153,9 @@ function allocate(ctx, method, parent) {
 }
 
 // Somente objetos criados nesta execução são removidos em caso de erro.
-function rollback(ctx) {
+async function rollback(ctx) {
     for (const restore of ctx.undo.reverse()) {
-        try { restore(); } catch (error) { ctx.warnings.push("Restauro parcial: " + error.message); }
+        try { await restore(); } catch (error) { ctx.warnings.push("Restauro parcial: " + error.message); }
     }
     for (const item of ctx.created.reverse()) {
         try {
@@ -217,6 +217,7 @@ async function preflight(ctx) {
 
     // Fonte validada antes da primeira alteração do documento.
     const available = await api.listAvailableFontsAsync();
+    ctx.availableFonts = available;
     for (const family of ["Inter", "Segoe UI", "Roboto", "Arial"]) {
         const options = available.map(f => f.fontName).filter(f => f.family === family);
         const pick = candidates => options.find(f => candidates.includes(f.style));
@@ -786,11 +787,229 @@ async function buildIcons(ctx, section) {
     }
 }
 
+const NAV_REVISION = "2";
+const NAV_SELECTED_OPACITY = 0.18;
+const NAV_TOGGLE_SIZE = 32;
+
 function navId(pageIndex, compact, state) {
     return pageIndex + "-" + (compact ? "compacto" : "expandido") + "-" + state;
 }
 
+function markNavigation(ctx, node) {
+    const previous = getMeta(node, "nav_visual_revision");
+    if (!ctx.created.includes(node)) {
+        ctx.undo.push(() => setMeta(node, "nav_visual_revision", previous));
+        ctx.updated++;
+    }
+    setMeta(node, "nav_visual_revision", NAV_REVISION);
+}
+
+function skipNavigation(ctx, node) {
+    ctx.warnings.push("Ajuste manual ou estrutura diferente preservada em " + node.name + " (" + getMeta(node) + ")");
+}
+
+function currentNavigation(node) {
+    return getMeta(node, "nav_visual_revision") === NAV_REVISION;
+}
+
+// A camada translúcida usa os próprios tokens da paleta.
+// A base violeta mantém a amostra legível também fora da sidebar.
+function selectedNavigationPaints() {
+    return [solid(PALETTE.sidebar), { ...solid(PALETTE.surface), opacity: NAV_SELECTED_OPACITY }];
+}
+
+async function setSelectedNavigation(node) {
+    await node.setFillStyleIdAsync("");
+    node.fills = selectedNavigationPaints();
+    await node.setStrokeStyleIdAsync("");
+    node.strokes = [];
+}
+
+function matchesLayout(node, direction, width, height, padding, gap) {
+    return node.layoutMode === direction && node.width === width && node.height === height
+        && node.primaryAxisSizingMode === "FIXED" && node.counterAxisSizingMode === "FIXED"
+        && node.paddingLeft === padding && node.paddingRight === padding
+        && node.paddingTop === padding && node.paddingBottom === padding && node.itemSpacing === gap;
+}
+
+function rememberLayout(ctx, node) {
+    const keys = ["layoutMode", "primaryAxisSizingMode", "counterAxisSizingMode",
+        "primaryAxisAlignItems", "counterAxisAlignItems", "paddingLeft", "paddingRight",
+        "paddingTop", "paddingBottom", "itemSpacing"];
+    const previous = Object.fromEntries(keys.map(key => [key, node[key]]));
+    const { width, height } = node;
+    ctx.undo.push(() => {
+        Object.assign(node, previous);
+        node.resize(width, height);
+    });
+}
+
+function rememberSize(ctx, node) {
+    const { width, height } = node;
+    ctx.undo.push(() => node.resize(width, height));
+}
+
+async function prepareNavActiveStyle(ctx) {
+    const fonts = ctx.availableFonts.map(item => item.fontName).filter(font => font.family === ctx.fontFamily);
+    const preferred = ["Semi Bold", "Semibold", "SemiBold", "Demi Bold", "DemiBold", "Medium", "Bold"];
+    const fontName = preferred.map(weight => fonts.find(font => font.style === weight)).find(Boolean)
+        || ctx.fonts.semibold;
+    if (!preferred.slice(0, 5).includes(fontName.style)) {
+        ctx.warnings.push("Peso semibold indisponível para navegação; utilizado " + fontName.style + ".");
+    }
+    await ctx.api.loadFontAsync(fontName);
+    const definition = { fontName, fontSize: 12, lineHeight: { unit: "PIXELS", value: 16 } };
+    ctx.navActiveStyle = await resource(ctx, "style/text/navActive", "TEXT", definition,
+        () => { const style = ctx.api.createTextStyle(); style.name = "Olist Analytics/Texto/Navegação ativa"; return style; },
+        style => ({ fontName: style.fontName, fontSize: style.fontSize, lineHeight: style.lineHeight }),
+        (style, value) => { style.fontName = value.fontName; style.fontSize = value.fontSize; style.lineHeight = value.lineHeight; });
+}
+
+async function setNavLabel(ctx, text, selected) {
+    const style = selected ? ctx.navActiveStyle : ctx.textStyles.secondary;
+    await ctx.api.loadFontAsync(style.fontName);
+    await text.setTextStyleIdAsync(style.id);
+}
+
+async function refineExistingItem(ctx, node, def) {
+    if (currentNavigation(node)) return;
+    const selected = def.state === "Selecionado";
+    const text = node.children.find(child => child.type === "TEXT");
+    const legacyFill = ctx.paints[selected ? "selected" : def.state === "Hover" ? "hover" : "sidebar"].id;
+    const expectedWidth = def.compact ? 48 : 200;
+    if (getMeta(node, "nav_visual_revision")
+        || !matchesLayout(node, "HORIZONTAL", expectedWidth, 44, def.compact ? 12 : 10, 8)
+        || node.children.length !== (def.compact ? 1 : 2)
+        || node.fillStyleId !== legacyFill
+        || (selected && (node.strokeStyleId !== ctx.paints.surface.id || node.strokeWeight !== 1))
+        || (!def.compact && (!text || text.textStyleId !== ctx.textStyles.button.id))) {
+        skipNavigation(ctx, node);
+        return;
+    }
+    if (selected) {
+        const fillId = node.fillStyleId;
+        const strokeId = node.strokeStyleId;
+        ctx.undo.push(async () => {
+            await node.setFillStyleIdAsync(fillId);
+            await node.setStrokeStyleIdAsync(strokeId);
+        });
+        await setSelectedNavigation(node);
+    }
+    if (text) {
+        const previous = text.textStyleId;
+        await ctx.api.loadFontAsync(ctx.textStyles.button.fontName);
+        ctx.undo.push(() => text.setTextStyleIdAsync(previous));
+        await setNavLabel(ctx, text, selected);
+    }
+    markNavigation(ctx, node);
+}
+
+function configureToggle(node) {
+    layout(node, "HORIZONTAL", 4, 0);
+    node.primaryAxisAlignItems = "CENTER";
+    node.resize(NAV_TOGGLE_SIZE, NAV_TOGGLE_SIZE);
+}
+
+async function refineExistingToggle(ctx, node, def) {
+    if (currentNavigation(node)) return;
+    const label = node.children.find(child => child.type === "TEXT");
+    const legacyWidth = def.id === "expand" ? 48 : 200;
+    if (getMeta(node, "nav_visual_revision")
+        || !matchesLayout(node, "HORIZONTAL", legacyWidth, 40, 12, 8)
+        || node.fillStyleId !== ctx.paints.selected.id
+        || node.primaryAxisAlignItems !== "MIN" || node.counterAxisAlignItems !== "CENTER"
+        || node.children.length !== (def.id === "expand" ? 1 : 2)
+        || node.children[0]?.width !== 24 || node.children[0]?.height !== 24
+        || (def.id === "collapse" && (!label || label.characters !== "Recolher menu" || !label.visible))) {
+        skipNavigation(ctx, node);
+        return;
+    }
+    rememberLayout(ctx, node);
+    const previousStyle = node.fillStyleId;
+    ctx.undo.push(() => node.setFillStyleIdAsync(previousStyle));
+    if (label) {
+        ctx.undo.push(() => { label.visible = true; });
+        label.visible = false;
+    }
+    configureToggle(node);
+    await fill(ctx, node, "hover");
+    if (!node.description) {
+        ctx.undo.push(() => { node.description = ""; });
+        node.description = def.action;
+    }
+    markNavigation(ctx, node);
+}
+
+function configureSidebar(sidebar, group, brand, footer, compact) {
+    const padding = compact ? 12 : 16;
+    const inner = (compact ? GRID.compact : GRID.expanded) - 2 * padding;
+    sidebar.cornerRadius = compact ? 16 : 20;
+    sidebar.paddingTop = sidebar.paddingBottom = 24;
+    sidebar.itemSpacing = 20;
+    group.itemSpacing = 8;
+    group.resize(inner, compact ? 252 : 220);
+    layout(brand, compact ? "VERTICAL" : "HORIZONTAL", 0, 8);
+    brand.primaryAxisAlignItems = "MIN";
+    brand.counterAxisAlignItems = "CENTER";
+    brand.resize(inner, compact ? 96 : 64);
+    footer.counterAxisAlignItems = compact ? "CENTER" : "MIN";
+    footer.resize(inner, compact ? 48 : 44);
+}
+
+async function refineExistingSidebar(ctx, node, def) {
+    if (currentNavigation(node)) return;
+    const { compact } = def;
+    const width = compact ? GRID.compact : GRID.expanded;
+    const padding = compact ? 12 : 16;
+    const inner = width - 2 * padding;
+    const [group, footer] = node.children;
+    const [brand, toggle, ...items] = group?.children || [];
+    const name = brand?.children.find(child => child.type === "TEXT");
+    const footerLabel = footer?.children.find(child => child.type === "TEXT");
+    const toggleMaster = ctx.nodes.get("nav/toggle/" + (compact ? "expand" : "collapse"));
+    // Verifica a estrutura e as propriedades que serão editadas antes de qualquer alteração.
+    // Renomeações e conteúdo manual das demais camadas são preservados.
+    if (getMeta(node, "nav_visual_revision")
+        || !currentNavigation(toggleMaster)
+        || !matchesLayout(node, "VERTICAL", width, GRID.height, padding, 16)
+        || node.cornerRadius !== 0 || node.primaryAxisAlignItems !== "SPACE_BETWEEN"
+        || node.children.length !== 2 || group?.type !== "FRAME" || footer?.type !== "FRAME"
+        || !matchesLayout(group, "VERTICAL", inner, 288, 0, 12)
+        || !matchesLayout(brand || {}, "HORIZONTAL", inner, 56, 0, 8)
+        || brand.children.length !== (compact ? 1 : 2)
+        || brand.primaryAxisAlignItems !== "MIN" || brand.counterAxisAlignItems !== "CENTER"
+        || brand.children[0]?.width !== 40 || brand.children[0]?.height !== 40
+        || (!compact && (!name || name.width !== 148))
+        || toggle?.type !== "INSTANCE" || (await toggle.getMainComponentAsync())?.id !== toggleMaster.id
+        || ![compact ? 48 : 200, NAV_TOGGLE_SIZE].includes(toggle.width)
+        || ![40, NAV_TOGGLE_SIZE].includes(toggle.height)
+        || items.length !== NAV_ITEMS.length || items.some(item => item.type !== "INSTANCE" || item.width !== inner || item.height !== 44)
+        || !matchesLayout(footer, "VERTICAL", inner, 56, 0, 4)
+        || footer.counterAxisAlignItems !== "MIN" || footer.children.length !== 2 || (compact && (!footerLabel || footerLabel.textAlignHorizontal !== "LEFT"))) {
+        skipNavigation(ctx, node);
+        return;
+    }
+    for (const layer of [node, group, brand, footer]) rememberLayout(ctx, layer);
+    const previousRadius = node.cornerRadius;
+    ctx.undo.push(() => { node.cornerRadius = previousRadius; });
+    rememberSize(ctx, toggle);
+    ctx.undo.push(() => group.insertChild(1, toggle));
+    if (name) {
+        rememberSize(ctx, name);
+        name.resize(112, name.height);
+    }
+    if (compact) {
+        ctx.undo.push(() => { footerLabel.textAlignHorizontal = "LEFT"; });
+        footerLabel.textAlignHorizontal = "CENTER";
+    }
+    brand.appendChild(toggle);
+    toggle.resize(NAV_TOGGLE_SIZE, NAV_TOGGLE_SIZE);
+    configureSidebar(node, group, brand, footer, compact);
+    markNavigation(ctx, node);
+}
+
 async function buildNavigation(ctx, section) {
+    await prepareNavActiveStyle(ctx);
     const navDefinitions = [];
     for (let index = 0; index < NAV_ITEMS.length; index++) {
         for (const compact of [false, true]) {
@@ -808,26 +1027,34 @@ async function buildNavigation(ctx, section) {
         const item = frame(ctx, section, def.name, w, 44, true);
         layout(item, "HORIZONTAL", padding, 8);
         item.cornerRadius = GRID.controlRadius;
-        await fill(ctx, item, def.state === "Selecionado" ? "selected" : def.state === "Hover" ? "hover" : "sidebar");
-        if (def.state === "Selecionado") await stroke(ctx, item, "surface");
+        const selected = def.state === "Selecionado";
+        if (selected) await setSelectedNavigation(item);
+        else await fill(ctx, item, def.state === "Hover" ? "hover" : "sidebar");
         await icon(ctx, item, NAV_ITEMS[def.index].icon, "surface");
-        if (!def.compact) await textNode(ctx, item, "Página", NAV_ITEMS[def.index].title, "surface", 144, "button");
+        if (!def.compact) {
+            const label = await textNode(ctx, item, "Página", NAV_ITEMS[def.index].title, "surface", 144, selected ? "button" : "secondary");
+            if (selected) await setNavLabel(ctx, label, true);
+        }
+        markNavigation(ctx, item);
         return item;
     }, 6);
+    for (const def of navDefinitions) await refineExistingItem(ctx, ctx.nodes.get("nav/item/" + def.id), def);
 
     const toggleDefs = [
-        { id: "expand", name: "Ação=Expandir", glyph: "expand", width: 48, label: "" },
-        { id: "collapse", name: "Ação=Recolher", glyph: "collapse", width: 200, label: "Recolher menu" },
+        { id: "expand", name: "Ação=Expandir", glyph: "expand", action: "Expandir menu" },
+        { id: "collapse", name: "Ação=Recolher", glyph: "collapse", action: "Recolher menu" },
     ];
     await variantSet(ctx, section, "nav/toggle", "Navegação/Controle de menu", toggleDefs, async def => {
-        const node = frame(ctx, section, def.name, def.width, 40, true);
-        layout(node, "HORIZONTAL", 12, 8);
+        const node = frame(ctx, section, def.name, NAV_TOGGLE_SIZE, NAV_TOGGLE_SIZE, true);
+        configureToggle(node);
         node.cornerRadius = 8;
-        await fill(ctx, node, "selected");
+        await fill(ctx, node, "hover");
         await icon(ctx, node, def.glyph, "surface");
-        if (def.label) await textNode(ctx, node, "Ação", def.label, "surface", def.width - 56, "button");
+        node.description = def.action;
+        markNavigation(ctx, node);
         return node;
     }, 2);
+    for (const def of toggleDefs) await refineExistingToggle(ctx, ctx.nodes.get("nav/toggle/" + def.id), def);
 
     const definitions = NAV_ITEMS.flatMap((page, index) => [false, true].map(compact => ({
         id: index + "-" + compact, index, compact,
@@ -838,34 +1065,38 @@ async function buildNavigation(ctx, section) {
         const pad = def.compact ? 12 : 16;
         const inner = w - pad * 2;
         const sidebar = frame(ctx, section, def.name, w, GRID.height, true);
-        layout(sidebar, "VERTICAL", pad, 16);
+        layout(sidebar, "VERTICAL", pad, 20);
         sidebar.primaryAxisAlignItems = "SPACE_BETWEEN";
         await fill(ctx, sidebar, "sidebar");
-        const group = frame(ctx, sidebar, "Navegação e identidade", inner, 288);
-        layout(group, "VERTICAL", 0, 12);
-        const brand = row(ctx, group, "Identidade", inner, 56);
+        const group = frame(ctx, sidebar, "Navegação e identidade", inner, def.compact ? 252 : 220);
+        layout(group, "VERTICAL", 0, 8);
+        const brand = frame(ctx, group, "Identidade", inner, def.compact ? 96 : 64);
         await logo(ctx, brand);
         if (!def.compact) {
-            const name = await textNode(ctx, brand, "Nome", "Olist Analytics", "surface", 148, "body");
-            name.name = "Nome do estudo";
+            await textNode(ctx, brand, "Nome do estudo", "Olist Analytics", "surface", 112, "body");
         }
-        instance(ctx, group, ctx.nodes.get("nav/toggle/" + (def.compact ? "expand" : "collapse")), "Recolhimento");
+        const toggle = instance(ctx, brand, ctx.nodes.get("nav/toggle/" + (def.compact ? "expand" : "collapse")), "Recolhimento");
+        toggle.resize(NAV_TOGGLE_SIZE, NAV_TOGGLE_SIZE);
         for (let index = 0; index < NAV_ITEMS.length; index++) {
             const key = "nav/item/" + navId(index, def.compact, index === def.index ? "Selecionado" : "Padrão");
             instance(ctx, group, ctx.nodes.get(key), NAV_ITEMS[index].title);
         }
-        const footer = frame(ctx, sidebar, "Identificação do estudo", inner, 56);
+        const footer = frame(ctx, sidebar, "Identificação do estudo", inner, def.compact ? 48 : 44);
         layout(footer, "VERTICAL", 0, 4);
         if (def.compact) {
             await icon(ctx, footer, "info", "surface");
-            await textNode(ctx, footer, "Identificação", "BI", "surface", 40, "note");
+            const label = await textNode(ctx, footer, "Identificação", "BI", "surface", 40, "note");
+            label.textAlignHorizontal = "CENTER";
         } else {
             await textNode(ctx, footer, "Identificação", "Estudo de caso", "surface", inner, "button");
             await textNode(ctx, footer, "Descrição", "Análise de Dados e BI", "surface", inner, "secondary");
         }
+        configureSidebar(sidebar, group, brand, footer, def.compact);
         sidebar.description = "Barra lateral de " + w + " px. Área de dados permanece com posicionamento fixo de " + GRID.expanded + " px no Power BI.";
+        markNavigation(ctx, sidebar);
         return sidebar;
     }, 4);
+    for (const def of definitions) await refineExistingSidebar(ctx, ctx.nodes.get("nav/sidebar/" + def.id), def);
 }
 
 const KPI_DEFINITIONS = [
@@ -1225,7 +1456,7 @@ async function runPlugin(api) {
         if (ctx.originalCurrent && !ctx.originalCurrent.removed) {
             try { await api.setCurrentPageAsync(ctx.originalCurrent); } catch (failure) { ctx.warnings.push(failure.message); }
         }
-        rollback(ctx);
+        await rollback(ctx);
         const message = "Olist Analytics · " + error.message + (ctx.warnings.length ? " · " + ctx.warnings.join(" | ") : "");
         console.error(message);
         api.closePlugin(message);

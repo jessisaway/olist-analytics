@@ -5,8 +5,8 @@ O design system define a experiência visual de um relatório de três páginas 
 | Elemento Figma | Estratégia de reprodução no Power BI Desktop |
 | --- | --- |
 | Canvas e grid | Tamanho de página personalizado 1440 × 810, alinhamento de objetos por coordenadas |
-| Sidebar e identidade | Formas, imagens/ícones e botões com navegação de páginas; seleção explícita por página |
-| Menu compacto | Dois estados visuais com indicadores (bookmarks), alternância de visibilidade e área de conteúdo fixa |
+| Sidebar e identidade | Formas arredondadas (20/16 px), imagens/ícones e botões com navegação de páginas; seleção explícita por página com sobreposição de 18% ou cor equivalente #6C5DD1 |
+| Menu compacto | Controle de ícone de 32 × 32 px no cabeçalho, dois estados visuais com indicadores (bookmarks), alternância de visibilidade e área de conteúdo fixa |
 | Cartão principal | Fundo em forma ou imagem de gradiente e cartão nativo com fundo transparente |
 | Cartões secundários | Cartões nativos, contagem, valor e texto de contexto |
 | Botões e filtros | Botões, segmentações, painel de seleção e indicadores de visibilidade |

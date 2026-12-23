@@ -27,7 +27,7 @@ O plugin possui um comando de validação separado para verificar a criação na
 | textPrimary | #201D2B | Texto principal |
 | textSecondary | #6B677C | Texto secundário, escurecido para legibilidade |
 | border | #E7E4EF | Bordas e linhas auxiliares |
-| selected | #3826A5 | Navegação selecionada, acompanhada de contorno |
+| selected | #3826A5 | Violeta escuro de apoio (paleta preservada) |
 | hover | #5846CD | Navegação em hover |
 | disabledSurface | #EFEDF5 | Controle indisponível |
 | disabledText | #6B677C | Texto de controle indisponível |
@@ -48,6 +48,7 @@ O contraste foi calculado pela luminância relativa sRGB. Valores de referência
 | Branco / primary | 5,57:1 |
 | Branco / hover | 6,62:1 |
 | Branco / selected | 10,56:1 |
+| Branco / seleção translúcida (#6C5DD1) | 5,09:1 |
 | Texto secundário / branco | 5,45:1 |
 | Texto secundário / background | 4,98:1 |
 | Sucesso / fundo semântico | 5,29:1 |
@@ -56,7 +57,7 @@ O contraste foi calculado pela luminância relativa sRGB. Valores de referência
 | Informação / fundo semântico | 6,00:1 |
 | Texto desabilitado / fundo desabilitado | 4,69:1 |
 
-O gradiente do KPI vai de sidebar a primary e utiliza texto branco. Estados incluem rótulos, ícones ou contornos. Gráficos devem ter legenda e contexto legíveis.
+O gradiente do KPI vai de sidebar a primary e utiliza texto branco. O item de navegação selecionado possui uma base `sidebar` e uma camada `surface` com 18% de opacidade, sem contorno. Estados incluem rótulos, ícones ou contornos. Gráficos devem ter legenda e contexto legíveis.
 
 ## Tipografia
 
@@ -76,6 +77,10 @@ Inter é a fonte principal. O plugin verifica as fontes disponíveis e carrega a
 | Tooltip | 12 / 18 | Medium |
 | Nota metodológica | 11 / 16 | Regular |
 | Controle | 12 / 16 | Semibold |
+| Navegação padrão e hover | 12 / 18 | Regular |
+| Navegação ativa | 12 / 16 | Semibold |
+
+A navegação ativa usa um estilo local próprio (`Olist Analytics/Texto/Navegação ativa`), com prioridade para a disponibilidade do peso semibold. Isso permite preservar os estilos de botões e os demais componentes.
 
 ## Grid e dimensões
 
@@ -93,6 +98,10 @@ Inter é a fonte principal. O plugin verifica as fontes disponíveis e carrega a
 | Padding de cartão | 16 |
 | Escala de espaçamento | 4, 8, 16, 24, 32, 48, 64 |
 | Rádio de cartão / controle | 12 / 8 |
+| Raio de sidebar expandida / compacta | 20 / 16 |
+| Controle de menu | 32 × 32 |
+| Margens verticais da sidebar | 24 |
+| Cabeçalho e rodapé da sidebar expandida / compacta | 64 / 96 e 44 / 48 |
 | Borda | 1 |
 | Cabeçalho / filtro / KPI | 56 / 40 / 128 |
 | Item de navegação / ícone | 44 / 24 |
@@ -102,6 +111,6 @@ A área de conteúdo mantém a referência da navegação expandida também quan
 
 ## Validação
 
-As definições de cores, dimensões e componentes estão implementadas em JavaScript. As razões de contraste, o grid e a lógica de geração e reexecução foram verificados no ambiente local. A execução no Figma Desktop foi confirmada e a inspeção por MCP identificou as dez seções da biblioteca, 101 componentes mestres (incluindo os dois de validação), estilos locais, variáveis e Inter. As amostras de navegação, KPIs, controles, gráficos e estados contextuais foram inspecionadas visualmente. A reexecução reportou zero novos objetos.
+As definições de cores, dimensões e componentes estão implementadas em JavaScript. As razões de contraste, o grid e a lógica de geração e reexecução foram verificados no ambiente local. A execução no Figma Desktop foi confirmada e a inspeção por MCP identificou as dez seções da biblioteca, 101 componentes mestres (incluindo os dois de validação), estilos locais, variáveis e Inter. As amostras de navegação, KPIs, controles, gráficos e estados contextuais foram inspecionadas visualmente. A reexecução reportou zero novos objetos. O refinamento de navegação foi verificado na simulação da API, incluindo a migração de 26 componentes mestres, com preservação dos IDs e das instâncias. A confirmação visual do refinamento no Figma Desktop permanece pendente.
 
 [Componentes](components.md) · [Compatibilidade Power BI](powerbi_compatibility.md) · [Guia do plugin](plugin_setup.md)
