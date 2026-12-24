@@ -39,7 +39,7 @@ Os critérios de negócio estão aprovados. A comparação temporal usa a janela
 
 ## 3. Dashboard
 
-**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. O modelo semântico do Power BI Desktop importa as oito tabelas e reconcilia os seis valores monetários com o SQL. Os 41 contratos de negócio foram implementados em DAX e reconciliados com as consultas SQL. A montagem do relatório interativo permanece planejada.
+**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. O modelo semântico do Power BI Desktop importa as oito tabelas e reconcilia os seis valores monetários com o SQL. Os 41 contratos de negócio foram implementados em DAX e reconciliados com as consultas SQL. A Visão Executiva está disponível no PBIP com indicadores e segmentações nativos.
 
 [Arquivo no Figma](https://www.figma.com/design/in9duTugQkJkSduHMgbB4y/Olist-Analytics-Dashboard-UI-Design) · [Como abrir a apresentação](docs/figma/prototype.md#configuração-no-editor-e-apresentação) · [Handoff para Power BI](docs/figma/handoff.md)
 
@@ -92,7 +92,7 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | Design e prototipação | Concluída | Três telas aprovadas no Figma, design system e handoff para Power BI |
 | Modelo semântico no Power BI | Concluída | Projeto PBIP, oito tabelas Import, dez relacionamentos e reconciliação SQL × DAX |
 | Medidas DAX | Concluída | 41 contratos reconciliados com SQL e testados com filtros no Desktop |
-| Relatório interativo no Power BI | Planejada | Páginas interativas, navegação e tooltips |
+| Visão Executiva no Power BI | Concluída | Oito módulos nativos e segmentações de mês de compra e UF |
 
 ## 8. Documentação
 

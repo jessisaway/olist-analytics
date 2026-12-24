@@ -55,6 +55,76 @@
           "name": "Olist_Analytics.json",
           "path": "Olist_Analytics.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "entregues.svg",
+          "path": "entregues.svg",
+          "type": "Image"
+        },
+        {
+          "name": "expandir.svg",
+          "path": "expandir.svg",
+          "type": "Image"
+        },
+        {
+          "name": "fechar.svg",
+          "path": "fechar.svg",
+          "type": "Image"
+        },
+        {
+          "name": "filtros.svg",
+          "path": "filtros.svg",
+          "type": "Image"
+        },
+        {
+          "name": "fundo-kpi.svg",
+          "path": "fundo-kpi.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav-executiva.svg",
+          "path": "nav-executiva.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav-logistica.svg",
+          "path": "nav-logistica.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav-produtos.svg",
+          "path": "nav-produtos.svg",
+          "type": "Image"
+        },
+        {
+          "name": "pedidos.svg",
+          "path": "pedidos.svg",
+          "type": "Image"
+        },
+        {
+          "name": "periodo.svg",
+          "path": "periodo.svg",
+          "type": "Image"
+        },
+        {
+          "name": "simbolo.svg",
+          "path": "simbolo.svg",
+          "type": "Image"
+        },
+        {
+          "name": "uf.svg",
+          "path": "uf.svg",
+          "type": "Image"
+        },
+        {
+          "name": "valor-principal.svg",
+          "path": "valor-principal.svg",
+          "type": "Image"
+        },
+        {
+          "name": "valor.svg",
+          "path": "valor.svg",
+          "type": "Image"
         }
       ]
     }
