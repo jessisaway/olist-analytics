@@ -130,6 +130,26 @@
           "name": "clientes.svg",
           "path": "clientes.svg",
           "type": "Image"
+        },
+        {
+          "name": "atraso.svg",
+          "path": "atraso.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nota.svg",
+          "path": "nota.svg",
+          "type": "Image"
+        },
+        {
+          "name": "pontualidade.svg",
+          "path": "pontualidade.svg",
+          "type": "Image"
+        },
+        {
+          "name": "prazo.svg",
+          "path": "prazo.svg",
+          "type": "Image"
         }
       ]
     }
