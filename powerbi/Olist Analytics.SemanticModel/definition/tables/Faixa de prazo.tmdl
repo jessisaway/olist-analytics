@@ -1,0 +1,45 @@
+/// Classes exclusivas de dias da compra à entrega.
+table 'Faixa de prazo'
+	lineageTag: d73fbadd-39af-583b-a981-7a3355aad0c5
+
+	column 'ordem'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: [ordem]
+		lineageTag: bff76236-c2bf-57f8-a18a-0a8079f7f1a8
+		isHidden
+
+	column 'rótulo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [rótulo]
+		lineageTag: 0b6fa32b-ec80-5f94-aef1-662313b12984
+		sortByColumn: ordem
+
+	column 'mínimo'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: [mínimo]
+		lineageTag: 98a2d319-eef4-5768-9883-efed3836340b
+		isHidden
+
+	column 'máximo'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: [máximo]
+		lineageTag: da20846c-31bc-5ad0-9148-11b6c4e8f4f4
+		isHidden
+
+	partition 'Faixa de prazo' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "ordem", INTEGER, "rótulo", STRING, "mínimo", INTEGER, "máximo", INTEGER,
+				    {
+				        {1, "0 a 7 dias", 0, 7},
+				        {2, "8 a 14 dias", 8, 14},
+				        {3, "15 a 21 dias", 15, 21},
+				        {4, "22 a 29 dias", 22, 29},
+				        {5, "30 ou mais dias", 30, BLANK()}
+				    }
+				)

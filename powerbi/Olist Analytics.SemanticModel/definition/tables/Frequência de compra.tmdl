@@ -1,0 +1,44 @@
+/// Perfil de frequência de compras entregues da identidade.
+table 'Frequência de compra'
+	lineageTag: be9e0b38-960f-5468-b2a3-866248455571
+
+	column 'ordem'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: [ordem]
+		lineageTag: 8cc1ac95-112e-5700-be6f-b6d22eb5fe6f
+		isHidden
+
+	column 'rótulo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [rótulo]
+		lineageTag: 92afec1c-ed11-5ded-b9be-0e35fdf09883
+		sortByColumn: ordem
+
+	column 'mínimo'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: [mínimo]
+		lineageTag: 32c640ca-24d6-566a-b4d8-913f584c8713
+		isHidden
+
+	column 'máximo'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: [máximo]
+		lineageTag: 55f35e18-9d50-5a07-a576-13be56b0e637
+		isHidden
+
+	partition 'Frequência de compra' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "ordem", INTEGER, "rótulo", STRING, "mínimo", INTEGER, "máximo", INTEGER,
+				    {
+				        {1, "1 compra", 1, 1},
+				        {2, "2 compras", 2, 2},
+				        {3, "3 compras", 3, 3},
+				        {4, "4 ou mais compras", 4, BLANK()}
+				    }
+				)

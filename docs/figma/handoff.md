@@ -1,6 +1,6 @@
 # Handoff para Power BI
 
-O design aprovado contém três páginas analíticas de 1440 × 810 px, com indicadores calculados a partir do modelo dimensional local. A especificação visual identifica as coordenadas, a origem dos dados e o comportamento de cada módulo e controle. A navegação e os estados demonstrativos foram aprovados no modo Apresentar do Figma. A implementação funcional, as medidas e a importação do tema permanecem pendentes. [Especificação visual](powerbi_ui_spec.md#configuração-reproduzível-e-inventário-de-visuais) · [Validação manual](prototype.md#validação-manual-aprovada)
+O design aprovado contém três páginas analíticas de 1440 × 810 px, com indicadores calculados a partir do modelo dimensional local. A especificação visual identifica as coordenadas, a origem dos dados e o comportamento de cada módulo e controle. A navegação e os estados demonstrativos foram aprovados no modo Apresentar do Figma. O projeto PBIP contém o tema e as medidas DAX validadas. A montagem e as interações das páginas no Power BI permanecem planejadas. [Especificação visual](powerbi_ui_spec.md#configuração-reproduzível-e-inventário-de-visuais) · [Validação manual](prototype.md#validação-manual-aprovada)
 
 ## Preparação do relatório
 
@@ -8,7 +8,7 @@ O design aprovado contém três páginas analíticas de 1440 × 810 px, com indi
 2. Configurar cultura de apresentação PT-BR, ordenação de `year_month_label` por `year_month_key`, dos nomes de mês por `month` e dia por `iso_weekday`. Manter compra como data ativa. Para o histórico comercial, limitar a seleção inicial a set/2016–out/2018.
 3. Configurar tamanho personalizado de página, tema preliminar, guias e grupos conforme a especificação visual. Importar os SVGs decorativos quando necessários. Priorizar cartões, segmentações, barras/colunas, matrizes e botões nativos. O gradiente decorativo fica atrás do cartão dinâmico e as formas de contêiner ficam atrás dos visuais. Conferir a legibilidade em tamanho real.
 4. Configurar individualmente as interações dos visuais e os bookmarks de interface antes de sincronizar as segmentações. Criar o bookmark de limpeza separado. Os parâmetros de campos, ordenações de faixas e formatações condicionais dependem das medidas aprovadas, não de imagens.
-5. Implementar e validar as medidas conforme o mapa a seguir. Comparar os resultados históricos e casos de seleção com a camada SQL local, sem arredondamentos prematuros. Registrar divergências antes de aprovar a entrega.
+5. Vincular os visuais às medidas DAX já reconciliadas. Conferir os contextos e as populações conforme o [mapa de implementação](../powerbi_dax_measures.md) e o [relatório de validação](../../reports/powerbi_dax_validation.md).
 
 ## Matriz de filtros e interações por visual
 

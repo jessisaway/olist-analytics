@@ -1,0 +1,24 @@
+// Distribuição de vendas e investigação logística por UF do cliente.
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_customer[customer_state],
+    "orders_placed", [Pedidos realizados],
+    "orders_delivered", [Pedidos entregues],
+    "unique_customers", [Clientes únicos],
+    "sold_value", [Valor vendido dos produtos],
+    "sold_freight", [Frete dos itens entregues],
+    "average_ticket", [Ticket médio de produtos],
+    "freight_per_item", [Frete médio por item],
+    "freight_ratio", [Relação frete/preço],
+    "eligible_orders", [Entregas classificáveis],
+    "late_orders", [Quantidade de entregas atrasadas],
+    "late_rate", [Taxa de atraso],
+    "avg_delivery_days", [Prazo médio de entrega],
+    "reviews", [Respostas em entregas classificáveis],
+    "negative_rate", [Avaliações negativas em entregas classificáveis],
+    "sufficient_sample", [UF com volume para destaque],
+    "part_valor", [Participação da UF no valor vendido],
+    "part_atrasos", [Participação da UF nos atrasos],
+    "rank_valor", [Posição da UF por valor]
+)
+ORDER BY dim_customer[customer_state]

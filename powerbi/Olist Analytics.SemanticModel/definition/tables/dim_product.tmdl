@@ -79,6 +79,195 @@ table dim_product
 		summarizeBy: none
 		sourceColumn: category_translation_status
 
+	/// Itens por pedido entregue; com seleção de produto ou vendedor, usa pedidos distintos com itens selecionados.
+	measure 'Itens por pedido' =
+			VAR Pedidos =
+			    IF(
+			        ISCROSSFILTERED(dim_product) || ISCROSSFILTERED(dim_seller),
+			        [Pedidos com categoria],
+			        [Pedidos entregues]
+			    )
+			RETURN
+			    DIVIDE([Itens vendidos], Pedidos)
+		formatString: 0.00
+		displayFolder: Produtos
+		lineageTag: d8ee6b6b-690a-52a8-96d5-6360a1c2f2a8
+
+		annotation ContratosOlist = ["P07"]
+
+	/// Valor dos itens no recorte por pedido distinto com preço na categoria.
+	measure 'Valor por pedido na categoria' =
+			[Ticket médio de produtos]
+		formatString: "R$" #,0.00
+		displayFolder: Produtos
+		lineageTag: 250a2b91-9ca2-53cd-89c0-29cf23a2069c
+
+		annotation ContratosOlist = ["P08"]
+
+	/// Pedidos entregues distintos com ao menos um item no recorte de produto e vendedor.
+	measure 'Pedidos com categoria' =
+			VAR Entregues =
+			    CALCULATETABLE(VALUES(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"))
+			RETURN
+			    CALCULATE(
+			        COALESCE(DISTINCTCOUNTNOBLANK(fct_order_items[order_id]), 0),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id]))
+			    )
+		formatString: #,0
+		displayFolder: Produtos
+		lineageTag: dbfd9154-1e9f-5112-82fd-e0b661977203
+
+		annotation ContratosOlist = ["P09"]
+
+	/// Valor da categoria como proporção do total de todas as categorias no recorte.
+	measure 'Participação no valor vendido' =
+			DIVIDE(
+			    [Valor vendido dos produtos],
+			    CALCULATE([Valor vendido dos produtos], REMOVEFILTERS(dim_product[category_label_pt]))
+			)
+		formatString: 0.00%
+		displayFolder: Produtos
+		lineageTag: 5f291cb7-f394-5d8b-b021-0ee15311593d
+
+		annotation ContratosOlist = ["P10"]
+
+	/// Posição por valor decrescente, com desempate por rótulo.
+	measure 'Posição da categoria por valor' =
+			VAR Rotulo = SELECTEDVALUE(dim_product[category_label_pt])
+			VAR Atual = [Valor vendido dos produtos]
+			VAR Candidatos =
+			    FILTER(
+			        ADDCOLUMNS(CALCULATETABLE(VALUES(dim_product[category_label_pt]), REMOVEFILTERS(dim_product[category_label_pt])), "@Métrica", [Valor vendido dos produtos], "@Tem dados", [Itens vendidos] > 0),
+			        [@Tem dados]
+			    )
+			VAR Anteriores =
+			    FILTER(
+			        Candidatos,
+			        (NOT ISBLANK([@Métrica]) && ISBLANK(Atual))
+			            || (NOT ISBLANK([@Métrica]) && NOT ISBLANK(Atual) && [@Métrica] > Atual)
+			            || ([@Métrica] == Atual && dim_product[category_label_pt] < Rotulo)
+			    )
+			RETURN
+			    IF(HASONEVALUE(dim_product[category_label_pt]) && [Itens vendidos] > 0, 1 + COALESCE(COUNTROWS(Anteriores), 0))
+		formatString: #,0
+		displayFolder: Produtos
+		lineageTag: 267aa7c4-9f57-5b1d-bc95-2aa218dd43aa
+
+	/// Posição por unidades decrescentes, com desempate por rótulo.
+	measure 'Posição da categoria por itens' =
+			VAR Rotulo = SELECTEDVALUE(dim_product[category_label_pt])
+			VAR Atual = [Itens vendidos]
+			VAR Candidatos =
+			    FILTER(
+			        ADDCOLUMNS(CALCULATETABLE(VALUES(dim_product[category_label_pt]), REMOVEFILTERS(dim_product[category_label_pt])), "@Métrica", [Itens vendidos], "@Tem dados", [Itens vendidos] > 0),
+			        [@Tem dados]
+			    )
+			VAR Anteriores =
+			    FILTER(
+			        Candidatos,
+			        (NOT ISBLANK([@Métrica]) && ISBLANK(Atual))
+			            || (NOT ISBLANK([@Métrica]) && NOT ISBLANK(Atual) && [@Métrica] > Atual)
+			            || ([@Métrica] == Atual && dim_product[category_label_pt] < Rotulo)
+			    )
+			RETURN
+			    IF(HASONEVALUE(dim_product[category_label_pt]) && [Itens vendidos] > 0, 1 + COALESCE(COUNTROWS(Anteriores), 0))
+		formatString: #,0
+		displayFolder: Produtos
+		lineageTag: 46acf211-dd8d-57c4-b810-bae496fa916f
+
+	/// Participação do valor acumulado por ordem decrescente, com desempate por rótulo.
+	measure 'Concentração acumulada' =
+			VAR Limite = [Posição da categoria por valor]
+			VAR Candidatos =
+			    CALCULATETABLE(
+			        FILTER(
+			            ADDCOLUMNS(
+			                VALUES(dim_product[category_label_pt]),
+			                "@Valor", [Valor vendido dos produtos],
+			                "@Itens", [Itens vendidos]
+			            ),
+			            [@Itens] > 0
+			        ),
+			        REMOVEFILTERS(dim_product[category_label_pt])
+			    )
+			VAR Selecionadas = TOPN(Limite, Candidatos, NOT ISBLANK([@Valor]), DESC, [@Valor], DESC, dim_product[category_label_pt], ASC)
+			VAR Total = SUMX(Candidatos, [@Valor])
+			RETURN
+			    IF(
+			        HASONEVALUE(dim_product[category_label_pt]),
+			        IF(NOT ISBLANK(Limite), DIVIDE(SUMX(Selecionadas, [@Valor]), Total)),
+			        [Participação no valor vendido]
+			    )
+		formatString: 0.00%
+		displayFolder: Produtos
+		lineageTag: 9562f49e-1f9d-5d4a-80d4-f185f8ef96de
+
+		annotation ContratosOlist = ["P11"]
+
+	/// Participação do valor acumulado por ordem decrescente, com desempate por rótulo.
+	measure 'Participação das 5 maiores categorias' =
+			VAR Limite = 5
+			VAR Candidatos =
+			    CALCULATETABLE(
+			        FILTER(
+			            ADDCOLUMNS(
+			                VALUES(dim_product[category_label_pt]),
+			                "@Valor", [Valor vendido dos produtos],
+			                "@Itens", [Itens vendidos]
+			            ),
+			            [@Itens] > 0
+			        ),
+			        REMOVEFILTERS(dim_product[category_label_pt])
+			    )
+			VAR Selecionadas = TOPN(Limite, Candidatos, NOT ISBLANK([@Valor]), DESC, [@Valor], DESC, dim_product[category_label_pt], ASC)
+			VAR Total = SUMX(Candidatos, [@Valor])
+			RETURN
+			    DIVIDE(SUMX(Selecionadas, [@Valor]), Total)
+		formatString: 0.00%
+		displayFolder: Produtos
+		lineageTag: aa99e7cb-e669-5794-82cd-11c111df1605
+
+	/// Participação do valor acumulado por ordem decrescente, com desempate por rótulo.
+	measure 'Participação das 18 maiores categorias' =
+			VAR Limite = 18
+			VAR Candidatos =
+			    CALCULATETABLE(
+			        FILTER(
+			            ADDCOLUMNS(
+			                VALUES(dim_product[category_label_pt]),
+			                "@Valor", [Valor vendido dos produtos],
+			                "@Itens", [Itens vendidos]
+			            ),
+			            [@Itens] > 0
+			        ),
+			        REMOVEFILTERS(dim_product[category_label_pt])
+			    )
+			VAR Selecionadas = TOPN(Limite, Candidatos, NOT ISBLANK([@Valor]), DESC, [@Valor], DESC, dim_product[category_label_pt], ASC)
+			VAR Total = SUMX(Candidatos, [@Valor])
+			RETURN
+			    DIVIDE(SUMX(Selecionadas, [@Valor]), Total)
+		formatString: 0.00%
+		displayFolder: Produtos
+		lineageTag: c235bcd9-5c38-581f-b967-2c4202728dbe
+
+	/// Parcela de valor das categorias que ocupam as posições 6 a 18.
+	measure 'Participação das categorias da 6ª à 18ª' =
+			VAR Top18 = [Participação das 18 maiores categorias]
+			RETURN
+			    IF(NOT ISBLANK(Top18), Top18 - [Participação das 5 maiores categorias])
+		formatString: 0.00%
+		displayFolder: Produtos
+		lineageTag: 8ac23f62-1a47-5549-af6e-46cabe1dbcaa
+
+	/// Parcela de valor a partir da 19ª categoria.
+	measure 'Participação das demais categorias' =
+			VAR Top18 = [Participação das 18 maiores categorias]
+			RETURN
+			    IF(NOT ISBLANK(Top18), 1 - Top18)
+		formatString: 0.00%
+		displayFolder: Produtos
+		lineageTag: 154e9739-9a73-51f4-a52b-13bc60c8fcd0
+
 	partition dim_product = m
 		mode: import
 		source =
