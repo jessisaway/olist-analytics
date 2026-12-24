@@ -1,6 +1,6 @@
 # Handoff para Power BI
 
-O design aprovado contém três páginas analíticas de 1440 × 810 px, com indicadores calculados a partir do modelo dimensional local. A [especificação visual](powerbi_ui_spec.md#configuração-reproduzível-e-inventário-de-visuais) identifica cada módulo e controle, suas coordenadas, formato, ordenação, origem, estado sem dados e comportamento. O [protótipo](prototype.md) documenta a experiência de navegação e os estados demonstrativos. A implementação funcional, as medidas e a importação do tema permanecem pendentes.
+O design aprovado contém três páginas analíticas de 1440 × 810 px, com indicadores calculados a partir do modelo dimensional local. A especificação visual identifica as coordenadas, a origem dos dados e o comportamento de cada módulo e controle. A navegação e os estados demonstrativos foram aprovados no modo Apresentar do Figma. A implementação funcional, as medidas e a importação do tema permanecem pendentes. [Especificação visual](powerbi_ui_spec.md#configuração-reproduzível-e-inventário-de-visuais) · [Validação manual](prototype.md#validação-manual-aprovada)
 
 ## Preparação do relatório
 

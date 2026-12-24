@@ -124,7 +124,7 @@ Os estilos dedicados preservam os estilos locais existentes.
 | Item de navegação / ícone | 44 / 24 |
 | Sombra | x=0, y=2, desfoque 8, opacidade 6,5% |
 
-O estado padrão usa a navegação compacta. A abertura expande o menu de 72 para 232 px, cobrindo temporariamente 136 px da área útil. O conteúdo mantém a origem x=96 e as mesmas dimensões nos dois estados. A área de fechamento de x=232 a x=1440 fica na camada superior do conteúdo apenas quando o menu está aberto. A biblioteca mantém o exemplar de KPI mestre de 278 px, com Auto Layout responsivo para 318 px no grid do relatório. Esse padrão está presente nas três telas aprovadas. O painel de filtros e as conexões utilizam os mesmos tokens e controles, com validação real pendente. [Protótipo](prototype.md)
+O estado padrão usa a navegação compacta. A abertura expande o menu de 72 para 232 px, cobrindo temporariamente 136 px da área útil. O conteúdo mantém a origem x=96 e as mesmas dimensões nos dois estados. A área de fechamento de x=232 a x=1440 fica na camada superior do conteúdo apenas quando o menu está aberto. A biblioteca mantém o exemplar de KPI mestre de 278 px, com Auto Layout responsivo para 318 px no grid do relatório. Esse padrão está presente nas três telas aprovadas. O painel de filtros e as conexões utilizam os mesmos tokens e controles e foram aprovados no modo de apresentação. [Protótipo](prototype.md)
 
 ## Validação
 

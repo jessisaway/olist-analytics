@@ -75,6 +75,6 @@ O script local `tools/figma-plugin/prepare_executive_data.py` executa `run_analy
 
 O comando 04 cria uma seção específica na página Dashboard, com wireframe, estado compacto padrão, estado expandido e tooltip. Os dois estados compartilham um master de conteúdo. A atualização usa os mesmos metadados de campos agregados, verifica divergências manuais ao mudar a fotografia e reutiliza os identificadores.
 
-A geração, o layout explícito e a preservação da Visão Executiva foram verificados na API simulada. A renderização, as propriedades reais de instâncias e a aprovação visual dependem de execução no Figma Desktop.
+A geração, o layout explícito e a preservação da Visão Executiva foram verificados na API simulada. A tela foi aprovada visualmente no Figma Desktop durante a validação do protótipo navegável. [Validação manual](prototype.md#validação-manual-aprovada)
 
 [Contratos analíticos](../kpi_dictionary.md) · [Relatório de negócio](../../reports/business_analysis_report.md) · [Grid e coordenadas](wireframes.md) · [Especificação Power BI](powerbi_ui_spec.md)

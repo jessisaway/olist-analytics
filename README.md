@@ -39,7 +39,9 @@ Os critérios de negócio estão aprovados. A comparação temporal usa a janela
 
 ## 3. Dashboard
 
-**Planejado.** O protótipo será desenvolvido no Figma e o relatório no Power BI Desktop. A proposta é acompanhar o volume e o status dos pedidos, comparar categorias e regiões e explorar a relação entre pontualidade e notas. As três páginas propostas são Visão Executiva, Produtos e Clientes e Logística e Satisfação. As perguntas, indicadores e recortes estão definidos na [matriz de requisitos](docs/dashboard_requirements.md).
+**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. A implementação funcional no Power BI Desktop permanece planejada.
+
+[Arquivo no Figma](https://www.figma.com/design/in9duTugQkJkSduHMgbB4y/Olist-Analytics-Dashboard-UI-Design) · [Como abrir a apresentação](docs/figma/prototype.md#configuração-no-editor-e-apresentação) · [Handoff para Power BI](docs/figma/handoff.md)
 
 ## 4. Arquitetura e metodologia
 
@@ -65,7 +67,7 @@ O notebook mede a qualidade e a cobertura da origem. O fluxo de modelagem valida
 | DuckDB e SQL | Tipagem, modelagem local, indicadores e reconciliação | Em uso |
 | Git e GitHub | Versionamento e revisão das entregas | Em uso |
 | Parquet | Armazenamento local das tabelas fato e dimensão | Em uso |
-| Figma | Prototipação visual do dashboard | Planejado |
+| Figma | Design system e protótipo navegável do dashboard | Em uso |
 | Power BI Desktop e DAX | Modelo semântico, indicadores e dashboard | Planejado |
 
 ## 6. Como configurar e executar
@@ -87,7 +89,8 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | Exploração e qualidade | Concluída | Notebook executado, dicionário de dados, relacionamentos e relatórios |
 | Preparação e modelagem dimensional | Concluída | Fluxo reproduzível, oito Parquets e reconciliação dos totais |
 | Indicadores e análises de negócio | Concluída | Consultas SQL, catálogo, análises e requisitos do dashboard |
-| Dashboard e comunicação dos resultados | Planejada | Protótipo no Figma, medidas DAX e relatório no Power BI |
+| Design e prototipação | Concluída | Três telas aprovadas no Figma, design system e handoff para Power BI |
+| Relatório no Power BI | Planejada | Modelo semântico, medidas DAX e relatório interativo |
 
 ## 8. Documentação
 
@@ -109,6 +112,8 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | [Análise de negócio](reports/business_analysis_report.md) | Descobertas quantitativas e recomendações |
 | [Validação de indicadores](reports/kpi_validation_report.md) | Reconciliação e evidências de consistência |
 | [Requisitos do dashboard](docs/dashboard_requirements.md) | Perguntas de negócio, visuais e limitações |
+| [Protótipo navegável](docs/figma/prototype.md) | Interações, instruções de apresentação e validação manual |
+| [Handoff para Power BI](docs/figma/handoff.md) | Especificação visual, filtros e mapeamento dos 41 indicadores |
 | [Guia de testes](tests/README.md) | Execução e inclusão de testes automatizados |
 
 ## Estrutura do repositório
@@ -121,7 +126,7 @@ olist-analytics/
 ├── sql/               # Tipagem, modelagem e consultas de negócio
 ├── tests/             # Testes automatizados e guia
 ├── docs/              # Configuração, dicionário e relacionamentos
-│   └── figma/         # Área reservada para o protótipo
+│   └── figma/         # Design system, protótipo e handoff
 ├── powerbi/           # Área reservada para o relatório
 ├── reports/           # Relatórios de qualidade e descobertas
 ├── .gitignore

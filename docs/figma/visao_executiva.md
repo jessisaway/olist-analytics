@@ -67,6 +67,6 @@ A rotina `tools/figma-plugin/prepare_executive_data.py` chama `run_analytics()`,
 
 A atualização dos valores usa metadados de propriedade registrados em cada campo agregado. Os componentes, instâncias e seus IDs são reutilizados. Se houver alteração manual em um campo vinculado e uma nova fotografia exigir atualização, a operação preserva a fotografia anterior e identifica o campo para revisão. Ajustes de layout, cores e camadas não vinculados à atualização são mantidos. Reexecuções com a mesma fotografia reutilizam os elementos existentes.
 
-A primeira versão foi gerada no Figma Desktop e conferida nas capturas de tela fornecidas na revisão. A atualização de tipografia, cartões, gráficos e navegação compacta padrão foi verificada na API simulada com a fotografia real, incluindo a migração da estrutura existente. A aprovação visual do refinamento depende de sua execução no editor.
+A primeira versão foi gerada no Figma Desktop e conferida nas capturas de tela fornecidas na revisão. A atualização de tipografia, cartões, gráficos e navegação compacta padrão foi verificada na API simulada com a fotografia real, incluindo a migração da estrutura existente. O refinamento foi aprovado no Figma Desktop durante a validação do protótipo navegável. [Validação manual](prototype.md#validação-manual-aprovada)
 
 [Regras de negócio](../business_rules.md) · [Catálogo de indicadores](../kpi_dictionary.md) · [Relatório de negócio](../../reports/business_analysis_report.md) · [Wireframe e coordenadas](wireframes.md)

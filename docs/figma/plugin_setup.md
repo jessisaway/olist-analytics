@@ -85,7 +85,7 @@ A atualização utiliza a mesma estratégia conservadora de metadados das outras
 
 Prepare a cópia local com `python tools/figma-plugin/prepare_executive_data.py` e importe novamente `.tools/figma-dashboard/manifest.json`. No arquivo com as três telas aprovadas, execute **06 · Configurar protótipo navegável**. O comando valida IDs, dimensões, masters e fotografias antes de conectar os estados, acrescenta a seção complementar de filtros e seleciona a Visão Executiva compacta.
 
-Na aba Prototype, defina a Visão Executiva selecionada como ponto inicial do fluxo. Abra **Present / Apresentar** para conferir a navegação, os filtros demonstrativos e os tooltips. Os pontos iniciais e as propriedades de overlay são somente de leitura na API clássica. As instruções específicas, a estratégia de recuperação de conflitos e o checklist estão em [Protótipo navegável](prototype.md). Reexecute o comando 06 com as mesmas telas. Espera-se zero objetos criados e zero recursos atualizados. O funcionamento real requer conferência no editor.
+Na aba Prototype, defina a Visão Executiva selecionada como ponto inicial do fluxo. Abra **Present / Apresentar** para conferir a navegação, os filtros demonstrativos e os tooltips. Os pontos iniciais e as propriedades de overlay são somente de leitura na API clássica. As instruções específicas, a estratégia de recuperação de conflitos e o checklist estão em [Protótipo navegável](prototype.md). Reexecute o comando 06 com as mesmas telas. Espera-se zero objetos criados e zero recursos atualizados. A validação manual do fluxo e a reexecução sem recriação de elementos foram confirmadas no Figma Desktop.
 
 ## Estratégia de reexecução e atualização
 

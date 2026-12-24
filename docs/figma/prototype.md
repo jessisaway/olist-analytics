@@ -63,6 +63,11 @@ Em caso de aviso de conflito, inspecione apenas a conexão ou camada indicada. P
 - [ ] Filtros abre nas três telas; Fechar, Aplicar e clique externo retornam à origem, sem alteração dos números.
 - [ ] Os três exemplos de tooltip abrem pelos pontos indicados e fecham ao clicar no tooltip.
 - [ ] Sem truncamentos, alterações indevidas na biblioteca ou duplicação após repetir o comando.
-- [ ] Enviar mensagens de conclusão e capturas dos estados de menu, painel, tooltips e fluxo para aprovação.
 
-A validação local da API simulada verificou destinos, reexecução, preservação, integridade das fotografias e ausência de sobreposições indevidas nas estruturas existentes. O MCP retornou o limite de chamadas do plano Starter. A conferência visual e os cliques reais no modo de apresentação dependem da execução do plugin no editor. Não é necessária assinatura paga.
+## Validação manual aprovada
+
+A validação no modo **Apresentar** do Figma Desktop confirmou a expansão e o recolhimento da sidebar, o fechamento externo do menu, a navegação entre as três telas e o destaque da página selecionada. O painel de filtros abriu e fechou corretamente, incluindo os botões de aplicação e fechamento. Os tooltips representativos funcionaram, os gráficos mantiveram suas posições e as telas permaneceram legíveis e consistentes.
+
+A demonstração foi aprovada com filtros ilustrativos e valores históricos fixos. A reexecução do comando 06 no Figma Desktop foi confirmada sem recriar elementos. Em separado, os testes JavaScript com API simulada verificaram que a reexecução com a mesma estrutura registra zero objetos criados e zero recursos atualizados, preservando os identificadores, componentes e conexões.
+
+[Arquivo aprovado no Figma](https://www.figma.com/design/in9duTugQkJkSduHMgbB4y/Olist-Analytics-Dashboard-UI-Design) · [Handoff para Power BI](handoff.md)

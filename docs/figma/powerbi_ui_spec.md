@@ -68,7 +68,7 @@ Em recortes dinâmicos, a escala regional deve abranger todas as taxas exibidas.
 
 A ação de bookmark altera visibilidade, sem alterar as coordenadas dos objetos. A estratégia reproduz o protótipo com um conjunto único de visuais por página. [Documentação oficial de bookmarks do Power BI](https://learn.microsoft.com/pt-br/power-bi/create-reports/desktop-bookmarks)
 
-Os protótipos estáticos utilizam as consultas aprovadas; medidas, filtros e navegação funcional serão implementados no relatório. As interações globais planejadas são compra e UF, com os universos definidos por indicador. As categorias e vendedores têm regras de compatibilidade próprias, e o comparativo fixo conserva a população e os períodos definidos. A implantação deve manter os valores de produtos separados de fretes e pagamentos.
+O protótipo navegável utiliza os resultados históricos das consultas aprovadas. Medidas dinâmicas, recálculo por filtro e navegação nativa serão implementados no relatório. As interações globais planejadas são compra e UF, com os universos definidos por indicador. As categorias e vendedores têm regras de compatibilidade próprias, e o comparativo fixo conserva a população e os períodos definidos. A implantação deve manter os valores de produtos separados de fretes e pagamentos.
 
 [Compatibilidade com Power BI](powerbi_compatibility.md) · [Requisitos analíticos e matriz de filtros](../dashboard_requirements.md)
 
@@ -78,7 +78,7 @@ Usar tamanho personalizado de 1440 × 810 px. Origem do conteúdo (96, 24), larg
 
 O tema preliminar [olist_theme.json](olist_theme.json) prepara as cores e classes de texto. Aplicar a formatação fina de cada visual manualmente, inclusive gradiente, raios e tamanhos. Usar os recursos decorativos em [assets](assets/) para símbolo, ícones e fundo do KPI principal, mantendo valores e gráficos nativos. A paleta semântica #16734C (positivo/pontual), #B02F45 (atraso/negativo) e #855300 (intermediário/atenção) segue o significado da página de logística, sem metas implícitas.
 
-As coordenadas a seguir foram extraídas das camadas de conteúdo geradas pelos construtores aprovados (mesmo grid nos seis frames); X e Y medem a posição absoluta no canvas. A inspeção real de Auto Layout e a renderização precisam ser conferidas no editor. Cada linha identifica um visual ou módulo funcional. Os campos de cada medida e os casos de verificação estão detalhados no [handoff](handoff.md#mapa-de-medidas-e-validação). Para módulos compostos, as coordenadas indicam o contêiner, com padding interno de 16 px e títulos alinhados. Posicionar os visuais nativos dentro desse contêiner, sem encobrir títulos ou rodapés.
+As coordenadas a seguir foram extraídas das camadas de conteúdo geradas pelos construtores aprovados (mesmo grid nos seis frames); X e Y medem a posição absoluta no canvas. A legibilidade, a consistência visual e a posição fixa dos gráficos foram confirmadas na apresentação do protótipo. Cada linha identifica um visual ou módulo funcional. Os campos de cada medida e os casos de verificação estão detalhados no [handoff](handoff.md#mapa-de-medidas-e-validação). Para módulos compostos, as coordenadas indicam o contêiner, com padding interno de 16 px e títulos alinhados. Posicionar os visuais nativos dentro desse contêiner, sem encobrir títulos ou rodapés.
 
 ### Elementos comuns às três páginas
 
