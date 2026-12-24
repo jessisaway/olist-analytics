@@ -125,6 +125,11 @@
           "name": "valor.svg",
           "path": "valor.svg",
           "type": "Image"
+        },
+        {
+          "name": "clientes.svg",
+          "path": "clientes.svg",
+          "type": "Image"
         }
       ]
     }
