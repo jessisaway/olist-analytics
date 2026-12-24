@@ -1,0 +1,52 @@
+/// Cadastro e localização do vendedor.
+table dim_seller
+	lineageTag: aa13ea64-d997-4fb6-8244-49fa79c265f9
+
+	column seller_id
+		lineageTag: 3f9d5b52-1bd6-4c05-a29d-136f4a9494ce
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column seller_zip_code_prefix
+		lineageTag: 20f28f84-3e90-4e3e-8c9b-b268b3058dbe
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_zip_code_prefix
+
+	column seller_city
+		lineageTag: e326e973-6a29-4167-81a7-286e3c48d4fe
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_city
+
+	column seller_state
+		lineageTag: c29520aa-ce74-45d3-9e59-56fab8807c16
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	column has_geolocation_prefix
+		lineageTag: 9862a713-c189-4e32-94ee-751cd62221d5
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: has_geolocation_prefix
+
+	column has_geolocation_state_match
+		lineageTag: 037d27d1-d26c-4bec-b7a6-2c4591e0fc7f
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: has_geolocation_state_match
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\dim_seller.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"seller_id", type text}, {"seller_zip_code_prefix", type text}, {"seller_city", type text}, {"seller_state", type text}, {"has_geolocation_prefix", type logical}, {"has_geolocation_state_match", type logical}}, "pt-BR")
+				in
+					Tipos

@@ -1,0 +1,20 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["dim_customer","dim_date","dim_product","dim_seller","fct_order_items","fct_order_payments","fct_order_reviews","fct_orders","PastaModelo"]
+
+ref table dim_customer
+ref table dim_date
+ref table dim_product
+ref table dim_seller
+ref table fct_order_items
+ref table fct_order_payments
+ref table fct_order_reviews
+ref table fct_orders
+ref cultureInfo pt-BR

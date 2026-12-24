@@ -1,0 +1,99 @@
+/// Avaliações registradas por pedido e identificador de avaliação.
+table fct_order_reviews
+	lineageTag: 09abee2d-7d26-45db-b3da-737ef9ab50c7
+
+	column order_id
+		lineageTag: 6cf78fc2-bf9a-4afb-b436-bb6876a2fa2a
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column review_id
+		lineageTag: fd898ece-3bef-4dac-b8e7-68a90ffb1987
+		dataType: string
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column review_score
+		lineageTag: 6c019d1c-af98-4b54-84d7-45c9b6d0d4f8
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column review_comment_title
+		lineageTag: 46b49195-9e64-47b6-bf22-05be7d8d61d5
+		dataType: string
+		summarizeBy: none
+		sourceColumn: review_comment_title
+
+	column review_comment_message
+		lineageTag: 18aa844f-e02c-4f55-8d41-0fcec55d61b0
+		dataType: string
+		summarizeBy: none
+		sourceColumn: review_comment_message
+
+	column review_creation_date
+		lineageTag: e73fc044-63e6-4bc4-a90c-73cd01d1e666
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: review_creation_date
+
+	column review_answer_timestamp
+		lineageTag: 55ddc531-b7bf-4f40-b27e-82ccbbea873c
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: review_answer_timestamp
+
+	/// Identificador do cliente no contexto do pedido.
+	column customer_id
+		lineageTag: ef7c7b49-1458-4496-b880-011c26a2e903
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	/// Data civil da compra; chave utilizada no relacionamento com o calendário.
+	column purchase_date
+		lineageTag: fea35bfd-d3d7-4b0b-9e76-442727a3dd7b
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_creation_day
+		lineageTag: 2e20e090-b19f-46a8-99e2-732f2720455c
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: review_creation_day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_answer_day
+		lineageTag: fbcaa09f-798e-419c-9bbc-d31a3d272017
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: review_answer_day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column answer_before_creation
+		lineageTag: 09a43fe3-abf5-45e9-bce7-91402085ecf9
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: answer_before_creation
+
+	partition fct_order_reviews = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\fct_order_reviews.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"order_id", type text}, {"review_id", type text}, {"review_score", Int64.Type}, {"review_comment_title", type text}, {"review_comment_message", type text}, {"review_creation_date", type datetime}, {"review_answer_timestamp", type datetime}, {"customer_id", type text}, {"purchase_date", type date}, {"review_creation_day", type date}, {"review_answer_day", type date}, {"answer_before_creation", type logical}}, "pt-BR")
+				in
+					Tipos

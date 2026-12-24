@@ -1,0 +1,100 @@
+/// Itens vendidos, com preço e frete alocados ao item.
+table fct_order_items
+	lineageTag: d1c82f75-85d5-4463-9d77-95ba94526105
+
+	column order_id
+		lineageTag: 1983c593-b00c-4db7-bb5e-830b70789d3a
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		lineageTag: 655dff2b-4d4b-40a0-b994-3d313718e40e
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column product_id
+		lineageTag: a8b277a0-a3eb-4dd8-bfc9-479830924caa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column seller_id
+		lineageTag: bef077b3-eb4f-43d2-b768-dec1ad333860
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column shipping_limit_date
+		lineageTag: 54dd051e-244b-4fd7-8a90-adb81b2c4306
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: shipping_limit_date
+
+	/// Preço do produto no item, em reais.
+	column price
+		lineageTag: 56b73099-84a5-4889-822f-4f253d98013a
+		dataType: decimal
+		formatString: "R$" #,0.00
+		summarizeBy: none
+		sourceColumn: price
+
+	/// Frete do item, em reais.
+	column freight_value
+		lineageTag: fe168495-db9b-40b9-9a16-917da73fdb89
+		dataType: decimal
+		formatString: "R$" #,0.00
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	/// Identificador do cliente no contexto do pedido.
+	column customer_id
+		lineageTag: 645f78de-4818-4e18-b3e8-4fd65ee32b77
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	/// Data civil da compra; chave utilizada no relacionamento com o calendário.
+	column purchase_date
+		lineageTag: 4c23a3ab-3ccb-4d91-b498-e57685ae492c
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_limit_day
+		lineageTag: 71d1d46e-aff0-4334-9e1f-e79955be2c71
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: shipping_limit_day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_limit_before_purchase
+		lineageTag: de095f5a-a2d5-43d7-bbb1-5db13dc8cb73
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: shipping_limit_before_purchase
+
+	column shipping_limit_after_estimated_day
+		lineageTag: a2c4a0b8-e6e1-495c-8713-1762172c0c10
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: shipping_limit_after_estimated_day
+
+	partition fct_order_items = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\fct_order_items.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"product_id", type text}, {"seller_id", type text}, {"shipping_limit_date", type datetime}, {"price", Currency.Type}, {"freight_value", Currency.Type}, {"customer_id", type text}, {"purchase_date", type date}, {"shipping_limit_day", type date}, {"shipping_limit_before_purchase", type logical}, {"shipping_limit_after_estimated_day", type logical}}, "pt-BR")
+				in
+					Tipos

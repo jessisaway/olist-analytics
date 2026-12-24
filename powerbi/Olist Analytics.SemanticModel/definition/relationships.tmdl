@@ -1,0 +1,39 @@
+relationship 2d59017c-f3d8-40aa-a02c-000000000001
+	fromColumn: fct_order_items.purchase_date
+	toColumn: dim_date.date_key
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000002
+	fromColumn: fct_order_items.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000003
+	fromColumn: fct_order_payments.purchase_date
+	toColumn: dim_date.date_key
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000004
+	fromColumn: fct_order_payments.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000005
+	fromColumn: fct_order_reviews.purchase_date
+	toColumn: dim_date.date_key
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000006
+	fromColumn: fct_order_reviews.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000007
+	fromColumn: fct_orders.purchase_date
+	toColumn: dim_date.date_key
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000008
+	fromColumn: fct_orders.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000009
+	fromColumn: fct_order_items.product_id
+	toColumn: dim_product.product_id
+
+relationship 2d59017c-f3d8-40aa-a02c-000000000010
+	fromColumn: fct_order_items.seller_id
+	toColumn: dim_seller.seller_id

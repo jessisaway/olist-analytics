@@ -39,7 +39,7 @@ Os critérios de negócio estão aprovados. A comparação temporal usa a janela
 
 ## 3. Dashboard
 
-**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. A implementação funcional no Power BI Desktop permanece planejada.
+**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. O modelo semântico do Power BI Desktop importa as oito tabelas e reconcilia os seis valores monetários com o SQL. As medidas de negócio e o relatório interativo permanecem planejados.
 
 [Arquivo no Figma](https://www.figma.com/design/in9duTugQkJkSduHMgbB4y/Olist-Analytics-Dashboard-UI-Design) · [Como abrir a apresentação](docs/figma/prototype.md#configuração-no-editor-e-apresentação) · [Handoff para Power BI](docs/figma/handoff.md)
 
@@ -79,7 +79,7 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 .\.venv\Scripts\python.exe -m src.analytics.run_analytics
 ```
 
-[Configuração, execução e reprodução do notebook](docs/setup.md) · [Testes automatizados](tests/README.md)
+[Configuração, execução e reprodução do notebook](docs/setup.md) · [Testes automatizados](tests/README.md) · [Execução do projeto Power BI](powerbi/README.md)
 
 ## 7. Status da implementação
 
@@ -90,7 +90,8 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | Preparação e modelagem dimensional | Concluída | Fluxo reproduzível, oito Parquets e reconciliação dos totais |
 | Indicadores e análises de negócio | Concluída | Consultas SQL, catálogo, análises e requisitos do dashboard |
 | Design e prototipação | Concluída | Três telas aprovadas no Figma, design system e handoff para Power BI |
-| Relatório no Power BI | Planejada | Modelo semântico, medidas DAX e relatório interativo |
+| Modelo semântico no Power BI | Concluída | Projeto PBIP, oito tabelas Import, dez relacionamentos e reconciliação SQL × DAX |
+| Relatório interativo no Power BI | Planejada | Medidas DAX de negócio e páginas interativas |
 
 ## 8. Documentação
 
@@ -114,6 +115,8 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | [Requisitos do dashboard](docs/dashboard_requirements.md) | Perguntas de negócio, visuais e limitações |
 | [Protótipo navegável](docs/figma/prototype.md) | Interações, instruções de apresentação e validação manual |
 | [Handoff para Power BI](docs/figma/handoff.md) | Especificação visual, filtros e mapeamento dos 41 indicadores |
+| [Modelo semântico Power BI](docs/powerbi_semantic_model.md) | Tipagem, calendário, filtros e relacionamentos |
+| [Validação do modelo Power BI](reports/powerbi_model_validation.md) | Evidências de importação e conferência SQL × DAX |
 | [Guia de testes](tests/README.md) | Execução e inclusão de testes automatizados |
 
 ## Estrutura do repositório

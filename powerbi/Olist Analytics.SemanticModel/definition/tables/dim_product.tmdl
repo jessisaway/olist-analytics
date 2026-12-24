@@ -1,0 +1,90 @@
+/// Catálogo de produtos e categorias.
+table dim_product
+	lineageTag: 264d0ce2-7802-429f-a39e-5f0956361935
+
+	column product_id
+		lineageTag: 514ff5f3-7b0a-4240-aaff-055eccee6034
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_category_name
+		lineageTag: dc90062d-7f65-4d86-8a44-1fc03f9011c7
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_category_name
+
+	column product_name_length
+		lineageTag: 25fd48eb-a04d-4ce8-85e1-4a2e8e6ea869
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: product_name_length
+
+	column product_description_length
+		lineageTag: 2a2f7264-c3a0-4801-9744-3e26e66106b1
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: product_description_length
+
+	column product_photos_qty
+		lineageTag: 371fc0bf-d7bd-4f78-bbb8-6ad1cbf7e514
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: product_photos_qty
+
+	column product_weight_g
+		lineageTag: 36272ba5-d18e-413e-9fbe-d6630a4bc2b9
+		dataType: decimal
+		formatString: #,0.####
+		summarizeBy: none
+		sourceColumn: product_weight_g
+
+	column product_length_cm
+		lineageTag: 67be5e03-f820-4216-9523-10737937a355
+		dataType: decimal
+		formatString: #,0.####
+		summarizeBy: none
+		sourceColumn: product_length_cm
+
+	column product_height_cm
+		lineageTag: e808b283-b822-4663-96c7-de5e743077fb
+		dataType: decimal
+		formatString: #,0.####
+		summarizeBy: none
+		sourceColumn: product_height_cm
+
+	column product_width_cm
+		lineageTag: eec16f89-6352-4f39-8b8e-99302810e22c
+		dataType: decimal
+		formatString: #,0.####
+		summarizeBy: none
+		sourceColumn: product_width_cm
+
+	column category_label_pt
+		lineageTag: 317bb65a-c29f-4163-b169-e504bc8099fd
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_label_pt
+
+	column product_category_name_english
+		lineageTag: 908bc50f-7427-4f13-ae0f-196a22ab1ef0
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_category_name_english
+
+	column category_translation_status
+		lineageTag: dbf82cc8-1dab-4ed5-86ad-57ee92df0b99
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_translation_status
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\dim_product.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"product_id", type text}, {"product_category_name", type text}, {"product_name_length", Int64.Type}, {"product_description_length", Int64.Type}, {"product_photos_qty", Int64.Type}, {"product_weight_g", Currency.Type}, {"product_length_cm", Currency.Type}, {"product_height_cm", Currency.Type}, {"product_width_cm", Currency.Type}, {"category_label_pt", type text}, {"product_category_name_english", type text}, {"category_translation_status", type text}}, "pt-BR")
+				in
+					Tipos

@@ -1,0 +1,62 @@
+/// Registros de pagamento e suas sequências dentro do pedido.
+table fct_order_payments
+	lineageTag: 6e10c266-24d4-43c3-a53c-d074eee25cb8
+
+	column order_id
+		lineageTag: bbea2b8a-8cf1-40a7-a448-3e6c004283f8
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column payment_sequential
+		lineageTag: 5c37c10b-1c9f-4b9f-ba05-ce93c2243118
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: payment_sequential
+
+	column payment_type
+		lineageTag: 4ed9d67e-88b9-4f0f-b14f-b7cfae7cc54a
+		dataType: string
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	column payment_installments
+		lineageTag: a5cd586f-ea91-49f7-9799-114dde7065e0
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: payment_installments
+
+	/// Valor de um registro de pagamento, em reais.
+	column payment_value
+		lineageTag: c33904ee-ca53-404a-9686-4e2b800b6d81
+		dataType: decimal
+		formatString: "R$" #,0.00
+		summarizeBy: none
+		sourceColumn: payment_value
+
+	/// Identificador do cliente no contexto do pedido.
+	column customer_id
+		lineageTag: d3361101-f84f-4238-a79d-de9cc8e91914
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	/// Data civil da compra; chave utilizada no relacionamento com o calendário.
+	column purchase_date
+		lineageTag: 6ae56822-0ea3-4e76-b5bc-4d5a6bb2a94d
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fct_order_payments = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\fct_order_payments.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"order_id", type text}, {"payment_sequential", Int64.Type}, {"payment_type", type text}, {"payment_installments", Int64.Type}, {"payment_value", Currency.Type}, {"customer_id", type text}, {"purchase_date", type date}}, "pt-BR")
+				in
+					Tipos

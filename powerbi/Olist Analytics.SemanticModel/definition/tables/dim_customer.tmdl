@@ -1,0 +1,60 @@
+/// Cadastro do cliente no contexto de cada pedido.
+table dim_customer
+	lineageTag: 0642de42-60c5-498d-a47a-67a0c2e864f1
+
+	/// Identificador do cliente no contexto do pedido.
+	column customer_id
+		dataType: string
+		isKey
+		lineageTag: e087ff3d-3c8a-4d42-9d2f-98576025dbbf
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	/// Identificador utilizado para reconhecer o mesmo cliente entre pedidos.
+	column customer_unique_id
+		dataType: string
+		lineageTag: b5c34775-e8e7-451d-a9c0-e730a05a3007
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column customer_zip_code_prefix
+		dataType: string
+		lineageTag: 234ac1bc-6bd2-4a0a-814f-77a750e47e23
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+	column customer_city
+		dataType: string
+		lineageTag: 6fa1f557-87dc-4122-829d-249071c07f99
+		summarizeBy: none
+		sourceColumn: customer_city
+
+	column customer_state
+		dataType: string
+		lineageTag: 0289b928-43c9-43e8-801e-c8791479faa5
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column has_geolocation_prefix
+		dataType: boolean
+		isHidden
+		lineageTag: aee0eb07-2a5c-4ded-9150-1e66d53d9dee
+		summarizeBy: none
+		sourceColumn: has_geolocation_prefix
+
+	column has_geolocation_state_match
+		dataType: boolean
+		isHidden
+		lineageTag: be223bd3-edc2-4f0b-b041-071b964285b7
+		summarizeBy: none
+		sourceColumn: has_geolocation_state_match
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\dim_customer.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"customer_id", type text}, {"customer_unique_id", type text}, {"customer_zip_code_prefix", type text}, {"customer_city", type text}, {"customer_state", type text}, {"has_geolocation_prefix", type logical}, {"has_geolocation_state_match", type logical}}, "pt-BR")
+				in
+					Tipos
