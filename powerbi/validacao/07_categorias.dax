@@ -1,0 +1,24 @@
+// Universo integral das categorias e associação operacional por pedido distinto.
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_product[category_label_pt],
+    "items_sold", [Itens vendidos],
+    "orders_with_category", [Pedidos com categoria],
+    "priced_orders", [Pedidos entregues com preço],
+    "sold_value", [Valor vendido dos produtos],
+    "sold_freight", [Frete dos itens entregues],
+    "value_share", [Participação no valor vendido],
+    "cumulative_share", [Concentração acumulada],
+    "value_rank", [Posição da categoria por valor],
+    "item_rank", [Posição da categoria por itens],
+    "category_value_per_order", [Valor por pedido na categoria],
+    "eligible_orders", [Entregas classificáveis por presença na categoria],
+    "late_orders", [Entregas atrasadas por presença na categoria],
+    "late_rate", [Taxa de atraso por presença na categoria],
+    "avg_delivery_days", [Prazo médio por presença na categoria],
+    "reviews", [Respostas em classificáveis por presença na categoria],
+    "negative_rate", [Avaliações negativas por presença na categoria],
+    "sufficient_sample", [Categoria com volume para destaque],
+    "review_coverage", [Cobertura de avaliações por presença na categoria]
+)
+ORDER BY [value_rank]

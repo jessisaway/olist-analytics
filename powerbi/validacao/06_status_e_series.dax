@@ -1,0 +1,33 @@
+// Séries de compra e composição de pedidos por status, sem somar razões.
+EVALUATE
+UNION(
+    SELECTCOLUMNS(
+        SUMMARIZECOLUMNS(
+    fct_orders[order_status],
+    "orders", [Pedidos por status]
+),
+        "recorte", "status", "chave", fct_orders[order_status], "pedidos", [orders],
+        "entregues", BLANK(), "valor", BLANK(), "ticket", BLANK(), "comparavel", BLANK(),
+        "mom_valor", BLANK(), "mom_pedidos", BLANK(), "yoy_valor", BLANK(), "yoy_pedidos", BLANK()
+    ),
+    SELECTCOLUMNS(
+        SUMMARIZECOLUMNS(
+    dim_date[year_month_key],
+    FILTER(ALL(dim_date[purchase_coverage]), dim_date[purchase_coverage] <> "fora_da_janela_de_compras"),
+    "orders_placed", [Pedidos realizados],
+    "orders_delivered", [Pedidos entregues],
+    "sold_value", [Valor vendido dos produtos],
+    "average_ticket", [Ticket médio de produtos],
+    "comparable", [Mês comparável],
+    "mom_sold_growth", [Variação mensal do valor vendido],
+    "mom_orders_growth", [Variação mensal de pedidos entregues],
+    "yoy_sold_growth", [Variação anual do valor vendido],
+    "yoy_orders_growth", [Variação anual de pedidos entregues]
+),
+        "recorte", "mês", "chave", FORMAT(dim_date[year_month_key], "000000"),
+        "pedidos", [orders_placed], "entregues", [orders_delivered], "valor", [sold_value], "ticket", [average_ticket],
+        "comparavel", [comparable], "mom_valor", [mom_sold_growth], "mom_pedidos", [mom_orders_growth],
+        "yoy_valor", [yoy_sold_growth], "yoy_pedidos", [yoy_orders_growth]
+    )
+)
+ORDER BY [recorte], [chave]

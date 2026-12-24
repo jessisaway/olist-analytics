@@ -1,0 +1,36 @@
+// Distribuições por dia, faixa de duração, nota válida e frequência recalculada.
+EVALUATE
+UNION(
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS(
+    fct_orders[delivery_days],
+    "volume", [Entregas por dia de prazo]
+), NOT ISBLANK(fct_orders[delivery_days])),
+        "eixo", "prazo diário", "ordem", fct_orders[delivery_days], "volume", [volume], "referencia", BLANK(), "frequencia", BLANK()
+    ),
+    SELECTCOLUMNS(
+        SUMMARIZECOLUMNS(
+    'Faixa de prazo'[ordem],
+    "volume", [Entregas por faixa de prazo]
+),
+        "eixo", "faixa de prazo", "ordem", 'Faixa de prazo'[ordem], "volume", [volume], "referencia", BLANK(), "frequencia", BLANK()
+    ),
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS(
+    fct_order_reviews[review_score],
+    "volume", [Quantidade de avaliações],
+    "share", [Participação por nota]
+), fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5),
+        "eixo", "nota", "ordem", fct_order_reviews[review_score], "volume", [volume], "referencia", [share], "frequencia", BLANK()
+    ),
+    SELECTCOLUMNS(
+        SUMMARIZECOLUMNS(
+    'Frequência de compra'[ordem],
+    "customers", [Clientes por faixa de compras],
+    "value_per_customer", [Valor de produtos por faixa de compras],
+    "freq", [Frequência média por faixa de compras]
+),
+        "eixo", "frequência", "ordem", 'Frequência de compra'[ordem], "volume", [customers], "referencia", [value_per_customer], "frequencia", [freq]
+    )
+)
+ORDER BY [eixo], [ordem]

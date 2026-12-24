@@ -32,4 +32,4 @@ Os dez vínculos são ativos e filtram em direção única, da dimensão ao fato
 
 ## Organização das medidas
 
-Os 41 contratos seguem no [catálogo de indicadores](kpi_dictionary.md). As consultas de validação são executadas sob demanda. A organização proposta para medidas é por Comercial, Produtos, Clientes, Logística, Satisfação, Comparações temporais e Diagnósticos.
+Os 41 contratos estão implementados em medidas DAX organizadas por Comercial, Produtos, Clientes, Logística, Satisfação, Comparações temporais e Diagnósticos. Três eixos de apresentação desconectados fornecem as faixas de compras, atraso e prazo. O fato de pedidos tem três colunas semânticas que apoiam a distribuição logística por dia. [Medidas DAX](powerbi_dax_measures.md) · [Reconciliação](../reports/powerbi_dax_validation.md)

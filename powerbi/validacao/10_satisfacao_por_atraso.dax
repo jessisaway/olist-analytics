@@ -1,0 +1,14 @@
+// Cinco faixas exclusivas, com numeradores e denominadores por pedido e resposta.
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Faixa de atraso'[ordem],
+    "eligible_orders", [Entregas por faixa de atraso],
+    "reviews", [Respostas por faixa de atraso],
+    "reviewed_orders", [Pedidos avaliados por faixa de atraso],
+    "avg_score", [Nota média por faixa de atraso],
+    "negative_rate", [Avaliações negativas por faixa de atraso],
+    "review_coverage", [Cobertura por faixa de atraso],
+    "avg_order_score", [Nota média por pedido na faixa de atraso],
+    "negative_mean_order_rate", [Pedidos com nota média negativa por faixa de atraso]
+)
+ORDER BY 'Faixa de atraso'[ordem]

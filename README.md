@@ -39,7 +39,7 @@ Os critérios de negócio estão aprovados. A comparação temporal usa a janela
 
 ## 3. Dashboard
 
-**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. O modelo semântico do Power BI Desktop importa as oito tabelas e reconcilia os seis valores monetários com o SQL. As medidas de negócio e o relatório interativo permanecem planejados.
+**Protótipo navegável aprovado no Figma.** A Visão Executiva acompanha pedidos e vendas, Produtos e Clientes explora categorias e recorrência, e Logística e Satisfação investiga prazos, atrasos e avaliações. A navegação, o painel de filtros e os tooltips foram validados no modo de apresentação. Os indicadores exibem os resultados históricos das consultas SQL, e os filtros demonstram a interface com valores fixos. O modelo semântico do Power BI Desktop importa as oito tabelas e reconcilia os seis valores monetários com o SQL. Os 41 contratos de negócio foram implementados em DAX e reconciliados com as consultas SQL. A montagem do relatório interativo permanece planejada.
 
 [Arquivo no Figma](https://www.figma.com/design/in9duTugQkJkSduHMgbB4y/Olist-Analytics-Dashboard-UI-Design) · [Como abrir a apresentação](docs/figma/prototype.md#configuração-no-editor-e-apresentação) · [Handoff para Power BI](docs/figma/handoff.md)
 
@@ -68,7 +68,7 @@ O notebook mede a qualidade e a cobertura da origem. O fluxo de modelagem valida
 | Git e GitHub | Versionamento e revisão das entregas | Em uso |
 | Parquet | Armazenamento local das tabelas fato e dimensão | Em uso |
 | Figma | Design system e protótipo navegável do dashboard | Em uso |
-| Power BI Desktop e DAX | Modelo semântico, indicadores e dashboard | Planejado |
+| Power BI Desktop e DAX | Modelo semântico e indicadores validados | Em uso |
 
 ## 6. Como configurar e executar
 
@@ -91,7 +91,8 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | Indicadores e análises de negócio | Concluída | Consultas SQL, catálogo, análises e requisitos do dashboard |
 | Design e prototipação | Concluída | Três telas aprovadas no Figma, design system e handoff para Power BI |
 | Modelo semântico no Power BI | Concluída | Projeto PBIP, oito tabelas Import, dez relacionamentos e reconciliação SQL × DAX |
-| Relatório interativo no Power BI | Planejada | Medidas DAX de negócio e páginas interativas |
+| Medidas DAX | Concluída | 41 contratos reconciliados com SQL e testados com filtros no Desktop |
+| Relatório interativo no Power BI | Planejada | Páginas interativas, navegação e tooltips |
 
 ## 8. Documentação
 
@@ -117,6 +118,8 @@ No PowerShell, a partir da raiz do projeto, prepare o ambiente virtual com Pytho
 | [Handoff para Power BI](docs/figma/handoff.md) | Especificação visual, filtros e mapeamento dos 41 indicadores |
 | [Modelo semântico Power BI](docs/powerbi_semantic_model.md) | Tipagem, calendário, filtros e relacionamentos |
 | [Validação do modelo Power BI](reports/powerbi_model_validation.md) | Evidências de importação e conferência SQL × DAX |
+| [Medidas DAX](docs/powerbi_dax_measures.md) | Populações, filtros e mapeamento dos módulos |
+| [Reconciliação DAX](reports/powerbi_dax_validation.md) | Rastreabilidade e validação dos 41 contratos |
 | [Guia de testes](tests/README.md) | Execução e inclusão de testes automatizados |
 
 ## Estrutura do repositório
