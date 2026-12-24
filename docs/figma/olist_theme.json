@@ -1,0 +1,61 @@
+{
+  "name": "Olist Analytics",
+  "dataColors": [
+    "#6950DB",
+    "#087D77",
+    "#996000",
+    "#2D67A6",
+    "#A54172",
+    "#70697E"
+  ],
+  "background": "#FFFFFF",
+  "backgroundLight": "#F5F4FA",
+  "backgroundNeutral": "#EFEDF5",
+  "foreground": "#201D2B",
+  "foregroundNeutralSecondary": "#6B677C",
+  "foregroundNeutralTertiary": "#6B677C",
+  "tableAccent": "#6950DB",
+  "shapeStroke": "#E7E4EF",
+  "disabledText": "#6B677C",
+  "good": "#16734C",
+  "neutral": "#855300",
+  "bad": "#B02F45",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Inter",
+      "color": "#201D2B"
+    },
+    "title": {
+      "fontSize": 13.5,
+      "fontFace": "Inter",
+      "color": "#201D2B"
+    },
+    "header": {
+      "fontSize": 10,
+      "fontFace": "Inter",
+      "color": "#201D2B"
+    },
+    "label": {
+      "fontSize": 9.75,
+      "fontFace": "Inter",
+      "color": "#6B677C"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F4FA"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

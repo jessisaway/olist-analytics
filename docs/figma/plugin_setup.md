@@ -41,7 +41,7 @@ Com o modelo dimensional disponível localmente, execute na raiz do repositório
 python tools/figma-plugin/prepare_executive_data.py
 ```
 
-Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponíveis. A preparação executa as consultas aprovadas em memória, verifica as reconciliações e empacota as fotografias agregadas em `.tools/figma-dashboard/code.js` e `.tools/figma-dashboard/manifest.json`. Esses arquivos são locais e ignorados pelo Git. A cópia mantém o mesmo ID de desenvolvimento e os cinco comandos do plugin, com rede desabilitada.
+Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponíveis. A preparação executa as consultas aprovadas em memória, verifica as reconciliações e empacota as fotografias agregadas em `.tools/figma-dashboard/code.js` e `.tools/figma-dashboard/manifest.json`. Esses arquivos são locais e ignorados pelo Git. A cópia mantém o mesmo ID de desenvolvimento e os seis comandos do plugin, com rede desabilitada.
 
 1. No Figma Desktop, abra o arquivo **Olist Analytics — Dashboard UI Design**.
 2. Importe `.tools/figma-dashboard/manifest.json` pelo menu **Plugins → Development → Import plugin from manifest…**. Caso o editor mantenha o registro anterior, selecione novamente o manifesto gerado para atualizar o caminho do plugin.
@@ -79,6 +79,13 @@ Execute na raiz do projeto `python tools/figma-plugin/prepare_executive_data.py`
 4. Execute novamente o comando 05. Com a mesma fotografia, espere zero novos objetos e zero recursos atualizados. As seções anteriores devem permanecer intactas.
 
 A atualização utiliza a mesma estratégia conservadora de metadados das outras telas. Uma fotografia divergente exige que os campos vinculados mantenham os valores anteriormente aplicados. [Resultados e critérios](logistica_satisfacao.md) · [Coordenadas](wireframes.md)
+
+
+## Configurar o protótipo navegável
+
+Prepare a cópia local com `python tools/figma-plugin/prepare_executive_data.py` e importe novamente `.tools/figma-dashboard/manifest.json`. No arquivo com as três telas aprovadas, execute **06 · Configurar protótipo navegável**. O comando valida IDs, dimensões, masters e fotografias antes de conectar os estados, acrescenta a seção complementar de filtros e seleciona a Visão Executiva compacta.
+
+Na aba Prototype, defina a Visão Executiva selecionada como ponto inicial do fluxo. Abra **Present / Apresentar** para conferir a navegação, os filtros demonstrativos e os tooltips. Os pontos iniciais e as propriedades de overlay são somente de leitura na API clássica. As instruções específicas, a estratégia de recuperação de conflitos e o checklist estão em [Protótipo navegável](prototype.md). Reexecute o comando 06 com as mesmas telas. Espera-se zero objetos criados e zero recursos atualizados. O funcionamento real requer conferência no editor.
 
 ## Estratégia de reexecução e atualização
 
