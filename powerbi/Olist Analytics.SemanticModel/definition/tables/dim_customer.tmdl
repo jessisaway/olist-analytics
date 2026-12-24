@@ -49,6 +49,177 @@ table dim_customer
 		summarizeBy: none
 		sourceColumn: has_geolocation_state_match
 
+	/// Identidades persistentes com ao menos um pedido entregue na compra e UF selecionadas.
+	measure 'Clientes únicos' =
+			VAR Identidades =
+			    CALCULATETABLE(
+			        SUMMARIZE(fct_orders, dim_customer[customer_unique_id]),
+			        KEEPFILTERS(fct_orders[order_status] = "delivered"),
+			        KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id]))
+			    )
+			RETURN
+			    COALESCE(COUNTROWS(Identidades), 0)
+		formatString: #,0
+		displayFolder: Clientes
+		lineageTag: 3fae5de2-05b1-54b0-9a08-5485d1a31a45
+
+		annotation ContratosOlist = ["P01", "P12"]
+
+	/// Identidades na faixa de frequência, recalculada no período e nas UFs selecionadas.
+	measure 'Clientes por faixa de compras' =
+			VAR Frequencias = CALCULATETABLE(
+			        SUMMARIZE(
+			            fct_orders,
+			            dim_customer[customer_unique_id],
+			            "@Compras", COUNTROWS(fct_orders)
+			        ),
+			        KEEPFILTERS(fct_orders[order_status] = "delivered"),
+			        KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id]))
+			    )
+			VAR Faixas = 'Frequência de compra'
+			VAR IdentidadesNoGrupo =
+			    FILTER(
+			        Frequencias,
+			        VAR Compras = [@Compras]
+			        RETURN COUNTROWS(FILTER(Faixas, Compras >= 'Frequência de compra'[mínimo] &&
+			            (ISBLANK('Frequência de compra'[máximo]) || Compras <= 'Frequência de compra'[máximo]))) > 0
+			    )
+			RETURN
+			    COALESCE(COUNTROWS(IdentidadesNoGrupo), 0)
+		formatString: #,0
+		displayFolder: Clientes
+		lineageTag: 148568a9-e8b6-54b4-b127-9c028022b94d
+
+	/// Identidades com exatamente um pedido entregue no recorte.
+	measure 'Clientes com uma compra' =
+			CALCULATE(
+			    [Clientes por faixa de compras],
+			    REMOVEFILTERS('Frequência de compra'),
+			    'Frequência de compra'[ordem] = 1
+			)
+		formatString: #,0
+		displayFolder: Clientes
+		lineageTag: 5ed49031-61e7-5f6e-a646-772123571adc
+
+		annotation ContratosOlist = ["P02"]
+
+	/// Identidades com dois ou mais pedidos entregues no recorte.
+	measure 'Clientes recorrentes' =
+			CALCULATE(
+			    [Clientes por faixa de compras],
+			    REMOVEFILTERS('Frequência de compra'),
+			    'Frequência de compra'[ordem] >= 2
+			)
+		formatString: #,0
+		displayFolder: Clientes
+		lineageTag: b55b47b9-e0ae-5d61-9f67-32617e135b3d
+
+		annotation ContratosOlist = ["P03"]
+
+	/// Parcela de identidades que registrou mais de uma compra elegível na janela observada.
+	measure 'Taxa de recorrência observada' =
+			DIVIDE([Clientes recorrentes], [Clientes únicos])
+		formatString: 0.00%
+		displayFolder: Clientes
+		lineageTag: 194f52a9-bddc-51d1-ab20-c1b6ad152d67
+
+		annotation ContratosOlist = ["P04"]
+
+	/// Pedidos entregues com identidade conhecida por cliente único.
+	measure 'Frequência média de compra' =
+			DIVIDE(CALCULATE([Pedidos entregues], KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id]))), [Clientes únicos])
+		formatString: 0.0000
+		displayFolder: Clientes
+		lineageTag: 2af3aa90-077e-5dd0-94c3-ceb5df9d4e0a
+
+		annotation ContratosOlist = ["P05"]
+
+	/// Valor dos itens entregues dividido pelas identidades com preço conhecido no recorte.
+	measure 'Valor de produtos por cliente' =
+			VAR Preco =
+			    CALCULATE(
+			        [Valor vendido dos produtos],
+			        KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id])),
+			        REMOVEFILTERS(dim_product),
+			        REMOVEFILTERS(dim_seller)
+			    )
+			RETURN
+			    DIVIDE(CONVERT(Preco, DOUBLE), [Clientes com valor conhecido])
+		formatString: "R$" #,0.00
+		displayFolder: Clientes
+		lineageTag: 1bc0fe15-6283-5de9-b7fa-c1d534e24b47
+
+		annotation ContratosOlist = ["P06"]
+
+	/// Valor médio por identidade de acordo com a faixa de compras elegíveis.
+	measure 'Valor de produtos por faixa de compras' =
+			VAR Frequencias = CALCULATETABLE(
+			        SUMMARIZE(
+			            fct_orders,
+			            dim_customer[customer_unique_id],
+			            "@Compras", COUNTROWS(fct_orders)
+			        ),
+			        KEEPFILTERS(fct_orders[order_status] = "delivered"),
+			        KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id]))
+			    )
+			VAR Faixas = 'Frequência de compra'
+			VAR IdentidadesNoGrupo =
+			    FILTER(
+			        Frequencias,
+			        VAR Compras = [@Compras]
+			        RETURN COUNTROWS(FILTER(Faixas, Compras >= 'Frequência de compra'[mínimo] &&
+			            (ISBLANK('Frequência de compra'[máximo]) || Compras <= 'Frequência de compra'[máximo]))) > 0
+			    )
+			RETURN
+			    CALCULATE(
+			        [Valor de produtos por cliente],
+			        KEEPFILTERS(TREATAS(
+			            SELECTCOLUMNS(IdentidadesNoGrupo, "Identidade", dim_customer[customer_unique_id]),
+			            dim_customer[customer_unique_id]
+			        ))
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Clientes
+		lineageTag: 1a9d0199-9782-5774-a9ac-1d4bf3d4aa85
+
+	/// Frequência média recalculada para as identidades da faixa.
+	measure 'Frequência média por faixa de compras' =
+			VAR Frequencias = CALCULATETABLE(
+			        SUMMARIZE(
+			            fct_orders,
+			            dim_customer[customer_unique_id],
+			            "@Compras", COUNTROWS(fct_orders)
+			        ),
+			        KEEPFILTERS(fct_orders[order_status] = "delivered"),
+			        KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id]))
+			    )
+			VAR Faixas = 'Frequência de compra'
+			VAR IdentidadesNoGrupo =
+			    FILTER(
+			        Frequencias,
+			        VAR Compras = [@Compras]
+			        RETURN COUNTROWS(FILTER(Faixas, Compras >= 'Frequência de compra'[mínimo] &&
+			            (ISBLANK('Frequência de compra'[máximo]) || Compras <= 'Frequência de compra'[máximo]))) > 0
+			    )
+			RETURN
+			    CALCULATE(
+			        [Frequência média de compra],
+			        KEEPFILTERS(TREATAS(
+			            SELECTCOLUMNS(IdentidadesNoGrupo, "Identidade", dim_customer[customer_unique_id]),
+			            dim_customer[customer_unique_id]
+			        ))
+			    )
+		formatString: 0.0000
+		displayFolder: Clientes
+		lineageTag: a515bdf8-4cd7-57a8-94d5-f8db09631a6a
+
+	/// Parcela de identidades com exatamente uma compra no recorte.
+	measure 'Parcela de clientes com uma compra' =
+			DIVIDE([Clientes com uma compra], [Clientes únicos])
+		formatString: 0.00%
+		displayFolder: Clientes
+		lineageTag: c2ad8d41-41ee-5e55-a35c-532a6737ce3e
+
 	partition dim_customer = m
 		mode: import
 		source =

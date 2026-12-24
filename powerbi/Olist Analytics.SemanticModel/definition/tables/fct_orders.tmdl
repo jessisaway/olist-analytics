@@ -167,6 +167,899 @@ table fct_orders
 		summarizeBy: none
 		sourceColumn: has_review
 
+	/// Pedidos únicos registrados, com todos os status disponíveis no contexto.
+	measure 'Pedidos realizados' =
+			COALESCE(COUNTROWS(fct_orders), 0)
+		formatString: #,0
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: 061d7ec3-1e3f-5fb8-ba63-5eb5bdad115a
+
+		annotation ContratosOlist = ["C01", "C10", "P12"]
+
+	/// Pedidos com status entregue dentro da seleção atual.
+	measure 'Pedidos entregues' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[order_status] = "delivered"))
+		formatString: #,0
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: 3704a897-e453-55dd-af97-36efd7897a5a
+
+		annotation ContratosOlist = ["C02", "C10", "P12"]
+
+	/// Pedidos registrados para cada status no eixo ou filtro.
+	measure 'Pedidos por status' =
+			[Pedidos realizados]
+		formatString: #,0
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: dc7a945f-552f-592b-a484-27e1da2ae01d
+
+		annotation ContratosOlist = ["C03"]
+
+	/// Soma dos preços conhecidos dos itens em pedidos entregues.
+	measure 'Valor vendido dos produtos' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        SUM(fct_order_items[price]),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id]))
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: df38c736-9564-554a-aee8-f702aa03125a
+
+		annotation ContratosOlist = ["C04", "C10", "P12"]
+
+	/// Linhas de itens dos pedidos entregues.
+	measure 'Itens vendidos' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        COALESCE(COUNTROWS(fct_order_items), 0),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id]))
+			    )
+		formatString: #,0
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: b2a583a8-d076-5d0c-8561-1e5cb2dd16d6
+
+		annotation ContratosOlist = ["C05"]
+
+	/// Pedidos entregues com pelo menos um item de preço conhecido no recorte.
+	measure 'Pedidos entregues com preço' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        COALESCE(DISTINCTCOUNTNOBLANK(fct_order_items[order_id]), 0),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id])),
+			        KEEPFILTERS(NOT ISBLANK(fct_order_items[price]))
+			    )
+		formatString: #,0
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: f392b559-a899-54c1-80fa-d53645b6b67e
+
+	/// Preço dos itens do recorte dividido pelos pedidos entregues distintos com preço conhecido.
+	measure 'Ticket médio de produtos' =
+			DIVIDE(CONVERT([Valor vendido dos produtos], DOUBLE), [Pedidos entregues com preço])
+		formatString: "R$" #,0.00
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: caea3be6-cf32-5a1e-9425-90dba61b976c
+
+		annotation ContratosOlist = ["C06", "C10", "P12"]
+
+	/// Soma de fretes conhecidos dos itens de pedidos entregues.
+	measure 'Frete dos itens entregues' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        SUM(fct_order_items[freight_value]),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id]))
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: f9b4a915-6ee2-5c30-bc4a-6aa76f78e4fa
+
+		annotation ContratosOlist = ["C07"]
+
+	/// Soma, por pedido entregue, do preço e do frete quando ambas as parcelas são conhecidas.
+	measure 'Valor de produtos e frete' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			VAR ParcelasPorPedido =
+			    CALCULATETABLE(
+			        SUMMARIZE(
+			            fct_order_items,
+			            fct_order_items[order_id],
+			            "@Preço", SUM(fct_order_items[price]),
+			            "@Frete", SUM(fct_order_items[freight_value])
+			        ),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id])),
+			        REMOVEFILTERS(dim_product),
+			        REMOVEFILTERS(dim_seller)
+			    )
+			VAR PedidosComAsDuasParcelas =
+			    FILTER(ParcelasPorPedido, NOT ISBLANK([@Preço]) && NOT ISBLANK([@Frete]))
+			RETURN
+			    SUMX(PedidosComAsDuasParcelas, [@Preço] + [@Frete])
+		formatString: "R$" #,0.00
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: 842530d7-b995-5cef-9c43-ae24e723d479
+
+		annotation ContratosOlist = ["C08"]
+
+	/// Pagamentos dos pedidos entregues, sem atribuição por produto ou vendedor.
+	measure 'Pagamentos registrados' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        SUM(fct_order_payments[payment_value]),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_payments[order_id]))
+			    )
+		formatString: "R$" #,0.00
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: e6969850-ce4b-5a76-a3f2-06e45e2862d3
+
+		annotation ContratosOlist = ["C09"]
+
+	/// Quantidade de pedidos entregues com algum pagamento de valor conhecido.
+	measure 'Pedidos entregues com pagamento conhecido' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        COALESCE(DISTINCTCOUNTNOBLANK(fct_order_payments[order_id]), 0),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_payments[order_id])),
+			        KEEPFILTERS(NOT ISBLANK(fct_order_payments[payment_value]))
+			    )
+		formatString: #,0
+		displayFolder: Comercial\Vendas e pedidos
+		lineageTag: ae3bb8fb-3d57-5a47-9f79-30f4342e86ec
+
+	/// Itens entregues com valor de frete conhecido.
+	measure 'Itens entregues com frete conhecido' =
+			VAR Entregues = CALCULATETABLE(
+			    VALUES(fct_orders[order_id]),
+			    KEEPFILTERS(fct_orders[order_status] = "delivered")
+			)
+			RETURN
+			    CALCULATE(
+			        COALESCE(COUNT(fct_order_items[freight_value]), 0),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id]))
+			    )
+		formatString: #,0
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: dfd8af84-7da3-5919-b401-bf689a7fa739
+
+	/// Soma do preço dos itens sem seleção de status.
+	measure 'Valor dos produtos na base' =
+			SUM(fct_order_items[price])
+		formatString: "R$" #,0.00
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: 6afe5ce5-1634-5bd6-bdd5-cf034ed190d2
+
+	/// Soma do frete dos itens sem seleção de status.
+	measure 'Frete na base' =
+			SUM(fct_order_items[freight_value])
+		formatString: "R$" #,0.00
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: c0f2926e-ee69-52a9-b356-c43c4997e4f7
+
+	/// Soma dos pagamentos sem seleção de status.
+	measure 'Pagamentos na base' =
+			SUM(fct_order_payments[payment_value])
+		formatString: "R$" #,0.00
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: 7c2eda80-78c8-54b0-a359-45f86014540b
+
+	/// Mês inteiro na janela observada e com ao menos um pedido no recorte.
+	measure 'Mês comparável' =
+			VAR Mes = SELECTEDVALUE(dim_date[month_start])
+			RETURN
+			    NOT ISBLANK(Mes)
+			        && COUNTROWS(dim_date) = DAY(EOMONTH(Mes, 0))
+			        && SELECTEDVALUE(dim_date[purchase_coverage]) = "na_janela_observada"
+			        && [Pedidos realizados] > 0
+		isHidden
+		displayFolder: Comparações temporais\Série mensal
+		lineageTag: 3cd55ed6-84be-5f38-8b62-f7b5525ee8b4
+
+	/// Variação em relação ao mês imediatamente anterior quando os dois meses são comparáveis.
+	measure 'Variação mensal do valor vendido' =
+			VAR Mes = SELECTEDVALUE(dim_date[month_start])
+			RETURN
+			    IF(
+			        [Mês comparável],
+			        VAR MesBase = EDATE(Mes, -1)
+			        VAR BaseComparavel =
+			            CALCULATE([Mês comparável], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        VAR Atual = [Valor vendido dos produtos]
+			        VAR Base =
+			            CALCULATE([Valor vendido dos produtos], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        RETURN
+			            IF(
+			                BaseComparavel && NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0,
+			                DIVIDE(Atual, Base) - 1
+			            )
+			    )
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Série mensal
+		lineageTag: 780a7231-e043-5726-91be-a8e9677a3482
+
+		annotation ContratosOlist = ["C11"]
+
+	/// Variação em relação ao mês imediatamente anterior quando os dois meses são comparáveis.
+	measure 'Variação mensal de pedidos entregues' =
+			VAR Mes = SELECTEDVALUE(dim_date[month_start])
+			RETURN
+			    IF(
+			        [Mês comparável],
+			        VAR MesBase = EDATE(Mes, -1)
+			        VAR BaseComparavel =
+			            CALCULATE([Mês comparável], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        VAR Atual = [Pedidos entregues]
+			        VAR Base =
+			            CALCULATE([Pedidos entregues], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        RETURN
+			            IF(
+			                BaseComparavel && NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0,
+			                DIVIDE(Atual, Base) - 1
+			            )
+			    )
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Série mensal
+		lineageTag: 0e23c676-38be-5d8c-ba8e-23ee4a291b73
+
+		annotation ContratosOlist = ["C11"]
+
+	/// Variação em relação ao mesmo mês do ano anterior quando os dois meses são comparáveis.
+	measure 'Variação anual do valor vendido' =
+			VAR Mes = SELECTEDVALUE(dim_date[month_start])
+			RETURN
+			    IF(
+			        [Mês comparável],
+			        VAR MesBase = EDATE(Mes, -12)
+			        VAR BaseComparavel =
+			            CALCULATE([Mês comparável], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        VAR Atual = [Valor vendido dos produtos]
+			        VAR Base =
+			            CALCULATE([Valor vendido dos produtos], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        RETURN
+			            IF(
+			                BaseComparavel && NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0,
+			                DIVIDE(Atual, Base) - 1
+			            )
+			    )
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Série mensal
+		lineageTag: 636a7d02-ffac-58a8-b733-ac6a64fc2669
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Variação em relação ao mesmo mês do ano anterior quando os dois meses são comparáveis.
+	measure 'Variação anual de pedidos entregues' =
+			VAR Mes = SELECTEDVALUE(dim_date[month_start])
+			RETURN
+			    IF(
+			        [Mês comparável],
+			        VAR MesBase = EDATE(Mes, -12)
+			        VAR BaseComparavel =
+			            CALCULATE([Mês comparável], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        VAR Atual = [Pedidos entregues]
+			        VAR Base =
+			            CALCULATE([Pedidos entregues], REMOVEFILTERS(dim_date), dim_date[month_start] = MesBase)
+			        RETURN
+			            IF(
+			                BaseComparavel && NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0,
+			                DIVIDE(Atual, Base) - 1
+			            )
+			    )
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Série mensal
+		lineageTag: 9e206a8b-3d0d-5e9f-8667-daa746a1b104
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Base fixa de janeiro a agosto de 2017 para comparação histórica.
+	measure 'Valor vendido · base' =
+			CALCULATE(
+			    [Valor vendido dos produtos],
+			    REMOVEFILTERS(dim_date),
+			    REMOVEFILTERS(dim_customer),
+			    REMOVEFILTERS(dim_product),
+			    REMOVEFILTERS(dim_seller),
+			    REMOVEFILTERS(fct_orders[order_status]),
+			    dim_date[date_key] >= DATE(2017, 1, 1),
+			    dim_date[date_key] < DATE(2017, 9, 1)
+			)
+		formatString: "R$" #,0.00
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: e6eb8d21-49df-5261-b2e0-16ee0d8ca567
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Base fixa de janeiro a agosto de 2017 para comparação histórica.
+	measure 'Pedidos com preço · base' =
+			CALCULATE(
+			    [Pedidos entregues com preço],
+			    REMOVEFILTERS(dim_date),
+			    REMOVEFILTERS(dim_customer),
+			    REMOVEFILTERS(dim_product),
+			    REMOVEFILTERS(dim_seller),
+			    REMOVEFILTERS(fct_orders[order_status]),
+			    dim_date[date_key] >= DATE(2017, 1, 1),
+			    dim_date[date_key] < DATE(2017, 9, 1)
+			)
+		formatString: #,0
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 2f964d73-a410-5715-a786-f8ebdc07514c
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Ticket no histórico fixo de janeiro a agosto de 2017.
+	measure 'Ticket médio · base' =
+			DIVIDE(CONVERT([Valor vendido · base], DOUBLE), [Pedidos com preço · base])
+		formatString: "R$" #,0.00
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 5d61ec9a-7a0e-5094-b861-f4372f5db230
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Base fixa de janeiro a agosto de 2018 para comparação histórica.
+	measure 'Valor vendido · atual' =
+			CALCULATE(
+			    [Valor vendido dos produtos],
+			    REMOVEFILTERS(dim_date),
+			    REMOVEFILTERS(dim_customer),
+			    REMOVEFILTERS(dim_product),
+			    REMOVEFILTERS(dim_seller),
+			    REMOVEFILTERS(fct_orders[order_status]),
+			    dim_date[date_key] >= DATE(2018, 1, 1),
+			    dim_date[date_key] < DATE(2018, 9, 1)
+			)
+		formatString: "R$" #,0.00
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: e204876a-3683-5a6d-8352-226de924924d
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Base fixa de janeiro a agosto de 2018 para comparação histórica.
+	measure 'Pedidos com preço · atual' =
+			CALCULATE(
+			    [Pedidos entregues com preço],
+			    REMOVEFILTERS(dim_date),
+			    REMOVEFILTERS(dim_customer),
+			    REMOVEFILTERS(dim_product),
+			    REMOVEFILTERS(dim_seller),
+			    REMOVEFILTERS(fct_orders[order_status]),
+			    dim_date[date_key] >= DATE(2018, 1, 1),
+			    dim_date[date_key] < DATE(2018, 9, 1)
+			)
+		formatString: #,0
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 2b7fb214-e485-5f26-b57e-03c48c29687a
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Ticket no histórico fixo de janeiro a agosto de 2018.
+	measure 'Ticket médio · atual' =
+			DIVIDE(CONVERT([Valor vendido · atual], DOUBLE), [Pedidos com preço · atual])
+		formatString: "R$" #,0.00
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 018c41d7-175a-5f2e-9126-87b58d551c26
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Crescimento fixo de janeiro a agosto de 2018 contra os mesmos meses de 2017.
+	measure 'Crescimento comparável do valor' =
+			VAR Base = [Valor vendido · base]
+			VAR Atual = [Valor vendido · atual]
+			RETURN
+			    IF(NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0, DIVIDE(Atual, Base) - 1)
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 5856ef91-241a-57cd-98ca-25b199571ff8
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Crescimento fixo de janeiro a agosto de 2018 contra os mesmos meses de 2017.
+	measure 'Crescimento comparável do volume' =
+			VAR Base = [Pedidos com preço · base]
+			VAR Atual = [Pedidos com preço · atual]
+			RETURN
+			    IF(NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0, DIVIDE(Atual, Base) - 1)
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: a5453477-7cff-5a65-b6e7-89b5f0c03230
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Crescimento fixo de janeiro a agosto de 2018 contra os mesmos meses de 2017.
+	measure 'Crescimento comparável do ticket' =
+			VAR Base = [Ticket médio · base]
+			VAR Atual = [Ticket médio · atual]
+			RETURN
+			    IF(NOT ISBLANK(Atual) && NOT ISBLANK(Base) && Base <> 0, DIVIDE(Atual, Base) - 1)
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: fad7aa42-316d-5cbf-9ab9-254d16e80895
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Diferença de volume multiplicada pelo ticket médio do período anterior.
+	measure 'Efeito volume no valor vendido' =
+			([Pedidos com preço · atual] - [Pedidos com preço · base]) * [Ticket médio · base]
+		formatString: "R$" #,0.00
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 358c24b6-5574-52ad-b456-f11f3e295ef2
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Diferença de ticket multiplicada pelo volume atual.
+	measure 'Efeito ticket no valor vendido' =
+			[Pedidos com preço · atual] * ([Ticket médio · atual] - [Ticket médio · base])
+		formatString: "R$" #,0.00
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 6b96ac6c-2e70-516d-afd8-17093e6a700e
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Participação aritmética do efeito volume na variação absoluta.
+	measure 'Participação do volume no crescimento' =
+			DIVIDE([Efeito volume no valor vendido], [Valor vendido · atual] - [Valor vendido · base])
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 9705d0f7-a05a-5b32-87f2-3fce873af24a
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Participação aritmética do efeito ticket na variação absoluta.
+	measure 'Participação do ticket no crescimento' =
+			DIVIDE([Efeito ticket no valor vendido], [Valor vendido · atual] - [Valor vendido · base])
+		formatString: 0.00%
+		displayFolder: Comparações temporais\Janeiro a agosto
+		lineageTag: 22dc970a-7172-5b2a-8604-72727bbcf0cc
+
+		annotation ContratosOlist = ["C12"]
+
+	/// Identidades elegíveis com pelo menos um preço conhecido.
+	measure 'Clientes com valor conhecido' =
+			VAR Entregues =
+			    CALCULATETABLE(VALUES(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"))
+			VAR Identidades =
+			    CALCULATETABLE(
+			        SUMMARIZE(fct_order_items, dim_customer[customer_unique_id]),
+			        KEEPFILTERS(TREATAS(Entregues, fct_order_items[order_id])),
+			        KEEPFILTERS(NOT ISBLANK(fct_order_items[price])),
+			        KEEPFILTERS(NOT ISBLANK(dim_customer[customer_unique_id])),
+			        REMOVEFILTERS(dim_product),
+			        REMOVEFILTERS(dim_seller)
+			    )
+			RETURN
+			    COALESCE(COUNTROWS(Identidades), 0)
+		formatString: #,0
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: 18ef50ac-ce35-58cf-8e95-7e6161e93528
+
+	/// Posição por valor decrescente entre as UFs selecionadas, com desempate por sigla.
+	measure 'Posição da UF por valor' =
+			VAR Rotulo = SELECTEDVALUE(dim_customer[customer_state])
+			VAR Atual = [Valor vendido dos produtos]
+			VAR Candidatos =
+			    FILTER(
+			        ADDCOLUMNS(ALLSELECTED(dim_customer[customer_state]), "@Métrica", [Valor vendido dos produtos], "@Tem dados", [Pedidos entregues com preço] > 0),
+			        [@Tem dados]
+			    )
+			VAR Anteriores =
+			    FILTER(
+			        Candidatos,
+			        (NOT ISBLANK([@Métrica]) && ISBLANK(Atual))
+			            || (NOT ISBLANK([@Métrica]) && NOT ISBLANK(Atual) && [@Métrica] > Atual)
+			            || ([@Métrica] == Atual && dim_customer[customer_state] < Rotulo)
+			    )
+			RETURN
+			    IF(HASONEVALUE(dim_customer[customer_state]) && [Pedidos entregues com preço] > 0, 1 + COALESCE(COUNTROWS(Anteriores), 0))
+		formatString: #,0
+		displayFolder: Comercial\Geografia
+		lineageTag: c1b8a989-b1ad-5721-a80c-32a598735687
+
+	/// Participação da UF no valor vendido sobre todas as UFs no recorte de compra.
+	measure 'Participação da UF no valor vendido' =
+			DIVIDE(
+			    [Valor vendido dos produtos],
+			    CALCULATE([Valor vendido dos produtos], REMOVEFILTERS(dim_customer[customer_state]))
+			)
+		formatString: 0.00%
+		displayFolder: Comercial\Geografia
+		lineageTag: 74bb09a2-2ff8-5f58-80a0-3adc7b9721fc
+
+		annotation ContratosOlist = ["P12"]
+
+	/// Pedidos entregues com datas suficientes e sem os três sinais de inconsistência do prazo.
+	measure 'Entregas classificáveis' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"}))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: 26cccbdc-26ab-54e6-82d5-2a02bd1ee52c
+
+		annotation ContratosOlist = ["L15"]
+
+	/// Entregues sem uma das datas de compra, entrega ou previsão.
+	measure 'Entregues sem datas para classificação' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[delivery_class] = "sem_datas"))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: ea275937-feb9-5588-95f6-de91f569dcc0
+
+		annotation ContratosOlist = ["L15"]
+
+	/// Entregues com as datas necessárias e sinal de inconsistência de prazo.
+	measure 'Entregues com inconsistência de prazo' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[delivery_class] = "inconsistencia_temporal"))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: a50a7b4f-4bb4-55ed-bcd1-8c376decae7e
+
+		annotation ContratosOlist = ["L15"]
+
+	/// Total de entregues excluídos do critério de prazo.
+	measure 'Entregas não classificáveis' =
+			[Entregues sem datas para classificação] + [Entregues com inconsistência de prazo]
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: 78b2314c-89f2-59ee-a819-2430b646060e
+
+		annotation ContratosOlist = ["L15"]
+
+	/// Parcela dos pedidos entregues aptos à classificação logística.
+	measure 'Cobertura de classificação das entregas' =
+			DIVIDE([Entregas classificáveis], [Pedidos entregues])
+		formatString: 0.00%
+		displayFolder: Logística\Entregas
+		lineageTag: 357dd800-1504-5758-9b4f-dca11d635109
+
+		annotation ContratosOlist = ["L15"]
+
+	/// Média de dias civis entre compra e entrega na população classificável.
+	measure 'Prazo médio de entrega' =
+			AVERAGE(fct_orders[delivery_days])
+		formatString: 0.00
+		displayFolder: Logística\Entregas
+		lineageTag: a711be9f-8084-5b5d-aede-f072e17e4ca1
+
+		annotation ContratosOlist = ["L01"]
+
+	/// Mediana de dias entre compra e entrega na população classificável.
+	measure 'Prazo mediano' =
+			MEDIAN(fct_orders[delivery_days])
+		formatString: 0.00
+		displayFolder: Logística\Entregas
+		lineageTag: 26f5f1ab-27d7-5485-b676-bf34edc26d47
+
+		annotation ContratosOlist = ["L02"]
+
+	/// Percentil contínuo 95 dos dias de entrega, excluídos os prazos em branco.
+	measure 'Prazo P95' =
+			IF([Entregas classificáveis] > 0, PERCENTILE.INC(fct_orders[delivery_days], 0.95))
+		formatString: 0.00
+		displayFolder: Logística\Entregas
+		lineageTag: 64d15468-cc58-5ca9-8e57-2837bafca453
+
+		annotation ContratosOlist = ["L17"]
+
+	/// Entregas classificáveis anteriores ao dia previsto.
+	measure 'Entregas antecipadas' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[delivery_class] = "antecipada"))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: 8c505cbe-d2b8-5795-adf6-ffd1d8db942c
+
+		annotation ContratosOlist = ["L03"]
+
+	/// Entregas classificáveis no próprio dia previsto.
+	measure 'Entregas no dia previsto' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[delivery_class] = "no_dia_previsto"))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: bc42bede-ad40-55b6-875f-32bcc087c2ff
+
+		annotation ContratosOlist = ["L03"]
+
+	/// Entregas classificáveis antecipadas ou no dia previsto.
+	measure 'Quantidade de entregas no prazo' =
+			[Entregas antecipadas] + [Entregas no dia previsto]
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: f04583e8-edb0-56cb-88c9-2bc6527b2450
+
+		annotation ContratosOlist = ["L03"]
+
+	/// Entregas classificáveis posteriores ao dia previsto.
+	measure 'Quantidade de entregas atrasadas' =
+			CALCULATE([Pedidos realizados], KEEPFILTERS(fct_orders[delivery_class] = "atrasada"))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: f5546d55-811a-5fe5-a26b-e87443df0c37
+
+		annotation ContratosOlist = ["L04"]
+
+	/// Proporção das entregas classificáveis realizadas até o dia previsto.
+	measure 'Entregas no prazo' =
+			DIVIDE([Quantidade de entregas no prazo], [Entregas classificáveis])
+		formatString: 0.00%
+		displayFolder: Logística\Entregas
+		lineageTag: 5a2edf10-4003-5d2a-ac10-0bf164569bcb
+
+		annotation ContratosOlist = ["L03"]
+
+	/// Proporção das entregas classificáveis realizadas após o dia previsto.
+	measure 'Taxa de atraso' =
+			DIVIDE([Quantidade de entregas atrasadas], [Entregas classificáveis])
+		formatString: 0.00%
+		displayFolder: Logística\Entregas
+		lineageTag: bf279546-3b77-5cfe-b823-d0aaca9de78e
+
+		annotation ContratosOlist = ["L04"]
+
+	/// Média de dias de atraso entre entregas classificáveis efetivamente atrasadas.
+	measure 'Dias médios de atraso' =
+			CALCULATE(AVERAGE(fct_orders[days_vs_estimate]), KEEPFILTERS(fct_orders[delivery_class] = "atrasada"))
+		formatString: 0.00
+		displayFolder: Logística\Entregas
+		lineageTag: ba85a48f-5793-52ae-9660-82759428bec7
+
+		annotation ContratosOlist = ["L05"]
+
+	/// Frete de entregues por linha de item com valor de frete conhecido.
+	measure 'Frete médio por item' =
+			DIVIDE(CONVERT([Frete dos itens entregues], DOUBLE), [Itens entregues com frete conhecido])
+		formatString: "R$" #,0.00
+		displayFolder: Logística\Frete
+		lineageTag: 5e9b7ae2-a3cb-5dc1-9880-841709fabef5
+
+		annotation ContratosOlist = ["L06"]
+
+	/// Fretes conhecidos divididos pelo preço dos itens entregues no recorte.
+	measure 'Relação frete/preço' =
+			DIVIDE([Frete dos itens entregues], [Valor vendido dos produtos])
+		formatString: 0.00%
+		displayFolder: Logística\Frete
+		lineageTag: 3fcaadf5-8c5a-5ac5-bdcc-c14185261b07
+
+		annotation ContratosOlist = ["L07"]
+
+	/// Pedidos cancelados sobre o total de todos os status no contexto de compra e cliente.
+	measure 'Taxa de cancelamento' =
+			VAR Total =
+			    CALCULATE([Pedidos realizados], REMOVEFILTERS(fct_orders[order_status]))
+			VAR Cancelados =
+			    CALCULATE([Pedidos realizados], fct_orders[order_status] = "canceled")
+			RETURN
+			    DIVIDE(Cancelados, Total)
+		formatString: 0.00%
+		displayFolder: Logística\Entregas
+		lineageTag: f8a866e0-27f7-5284-ac73-9d3276288817
+
+		annotation ContratosOlist = ["L08"]
+
+	/// Soma das notas de respostas válidas nos pedidos do contexto.
+	measure 'Soma das notas válidas' =
+			VAR Pedidos = VALUES(fct_orders[order_id])
+			RETURN
+			    CALCULATE(
+			        SUM(fct_order_reviews[review_score]),
+			        KEEPFILTERS(TREATAS(Pedidos, fct_order_reviews[order_id])),
+			        KEEPFILTERS(fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5)
+			    )
+		formatString: #,0
+		isHidden
+		displayFolder: Diagnósticos\Bases e denominadores
+		lineageTag: b502b303-5617-56f5-a506-a4a68af83671
+
+	/// Número de entregas classificáveis agrupadas por dias civis de prazo.
+	measure 'Entregas por dia de prazo' =
+			[Entregas classificáveis]
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: 6992cd5f-cbaf-56fd-b64d-65e2e8f83a4f
+
+		annotation ContratosOlist = ["L17"]
+
+	/// Entregas classificáveis agrupadas em faixas exclusivas de duração.
+	measure 'Entregas por faixa de prazo' =
+			VAR Faixas = 'Faixa de prazo'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[delivery_days]),
+			        VAR Dias = fct_orders[delivery_days]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de prazo'[mínimo]) || Dias >= 'Faixa de prazo'[mínimo])
+			                        && (ISBLANK('Faixa de prazo'[máximo]) || Dias <= 'Faixa de prazo'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Entregas classificáveis], KEEPFILTERS(DiasNoGrupo))
+		formatString: #,0
+		displayFolder: Logística\Entregas
+		lineageTag: 364bf62c-5568-5c6b-9368-b0b4fac78222
+
+		annotation ContratosOlist = ["L17"]
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Entregas classificáveis por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Entregas classificáveis],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id]))
+			    )
+		formatString: #,0
+		displayFolder: Logística\Investigação operacional
+		lineageTag: ae83748a-54c4-58f0-b662-1e24d6548547
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Entregas atrasadas por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Quantidade de entregas atrasadas],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id]))
+			    )
+		formatString: #,0
+		displayFolder: Logística\Investigação operacional
+		lineageTag: 0154860c-0e73-5921-b4f1-ee0e878ab568
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Taxa de atraso por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Taxa de atraso],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id]))
+			    )
+		formatString: 0.00%
+		displayFolder: Logística\Investigação operacional
+		lineageTag: 8f182f52-6ff8-540c-9d6f-de98493990a2
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Prazo médio por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Prazo médio de entrega],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id]))
+			    )
+		formatString: 0.00
+		displayFolder: Logística\Investigação operacional
+		lineageTag: f0017a06-a938-5e9b-9840-1950db0bb9c1
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Respostas em classificáveis por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Quantidade de avaliações],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id])),
+			        KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"})
+			    )
+		formatString: #,0
+		displayFolder: Logística\Investigação operacional
+		lineageTag: eb9a8bf4-b3ee-5311-a134-53770c58412c
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Avaliações negativas por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Avaliações negativas],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id])),
+			        KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"})
+			    )
+		formatString: 0.00%
+		displayFolder: Logística\Investigação operacional
+		lineageTag: 28404fd3-9e9a-5e82-976f-54f191d2c8b5
+
+	/// Associação operacional pela presença de item na categoria, com pedidos distintos e sem atribuição ao vendedor.
+	measure 'Cobertura de avaliações por presença na categoria' =
+			VAR PedidosComCategoria =
+			    CALCULATETABLE(VALUES(fct_order_items[order_id]), REMOVEFILTERS(dim_seller))
+			RETURN
+			    CALCULATE(
+			        [Cobertura de avaliações],
+			        KEEPFILTERS(TREATAS(PedidosComCategoria, fct_orders[order_id])),
+			        KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"})
+			    )
+		formatString: 0.00%
+		displayFolder: Logística\Investigação operacional
+		lineageTag: 737c9dfc-4aa6-5547-b1cb-d319748d96c2
+
+	/// Triagem descritiva de pelo menos 100 pedidos classificáveis na UF.
+	measure 'UF com volume para destaque' =
+			[Entregas classificáveis] >= 100
+		displayFolder: Logística\Investigação operacional
+		lineageTag: 750e0205-eb18-5a6d-9604-8f52f1299c08
+
+	/// Triagem descritiva de pelo menos 100 pedidos classificáveis associados à categoria.
+	measure 'Categoria com volume para destaque' =
+			[Entregas classificáveis por presença na categoria] >= 100
+		displayFolder: Logística\Investigação operacional
+		lineageTag: c3f75c72-7d5a-5f50-b05b-216c7652090c
+
+	/// Atrasos da UF como proporção de todos os atrasos da janela.
+	measure 'Participação da UF nos atrasos' =
+			DIVIDE(
+			    [Quantidade de entregas atrasadas],
+			    CALCULATE([Quantidade de entregas atrasadas], REMOVEFILTERS(dim_customer[customer_state]))
+			)
+		formatString: 0.00%
+		displayFolder: Logística\Investigação operacional
+		lineageTag: 77b29fec-e8aa-56a1-8173-2421afde7470
+
+	column delivery_class =
+			SWITCH(
+			    TRUE(),
+			    NOT (fct_orders[order_status] == "delivered"), "nao_entregue",
+			    ISBLANK(fct_orders[purchase_date])
+			        || ISBLANK(fct_orders[delivery_date])
+			        || ISBLANK(fct_orders[estimated_delivery_date]), "sem_datas",
+			    COALESCE(fct_orders[delivery_before_purchase], FALSE())
+			        || COALESCE(fct_orders[delivery_before_carrier], FALSE())
+			        || COALESCE(fct_orders[estimate_before_purchase_day], FALSE()), "inconsistencia_temporal",
+			    fct_orders[delivery_date] < fct_orders[estimated_delivery_date], "antecipada",
+			    fct_orders[delivery_date] = fct_orders[estimated_delivery_date], "no_dia_previsto",
+			    "atrasada"
+			)
+		dataType: string
+		summarizeBy: none
+		lineageTag: 8e17d6fc-4525-5d46-8fce-b704f5fe7aad
+
+	column delivery_days =
+			IF(
+			    fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"},
+			    DATEDIFF(fct_orders[purchase_date], fct_orders[delivery_date], DAY)
+			)
+		dataType: int64
+		summarizeBy: none
+		lineageTag: b8d87192-aa1e-5c4f-ba04-48526c55ae13
+
+	column days_vs_estimate =
+			IF(
+			    fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"},
+			    DATEDIFF(fct_orders[estimated_delivery_date], fct_orders[delivery_date], DAY)
+			)
+		dataType: int64
+		summarizeBy: none
+		lineageTag: 38962b42-f192-57a9-b7ea-cbabdd3af4fe
+
 	partition fct_orders = m
 		mode: import
 		source =

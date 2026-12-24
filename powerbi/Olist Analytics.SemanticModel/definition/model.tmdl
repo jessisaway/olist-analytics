@@ -9,6 +9,9 @@ annotation PBI_ProTooling = ["DevMode"]
 
 annotation PBI_QueryOrder = ["dim_customer","dim_date","dim_product","dim_seller","fct_order_items","fct_order_payments","fct_order_reviews","fct_orders","PastaModelo"]
 
+ref table 'Frequência de compra'
+ref table 'Faixa de atraso'
+ref table 'Faixa de prazo'
 ref table dim_customer
 ref table dim_date
 ref table dim_product

@@ -88,6 +88,441 @@ table fct_order_reviews
 		summarizeBy: none
 		sourceColumn: answer_before_creation
 
+	/// Respostas com nota válida de 1 a 5 nos pedidos do contexto.
+	measure 'Quantidade de avaliações' =
+			VAR Pedidos = VALUES(fct_orders[order_id])
+			RETURN
+			    CALCULATE(
+			        COALESCE(COUNTROWS(fct_order_reviews), 0),
+			        KEEPFILTERS(TREATAS(Pedidos, fct_order_reviews[order_id])),
+			        KEEPFILTERS(fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5)
+			    )
+		formatString: #,0
+		displayFolder: Satisfação\Avaliações
+		lineageTag: 6c594c38-62a2-5b6f-9589-c85d6f8f466e
+
+		annotation ContratosOlist = ["L09", "L17"]
+
+	/// Pedidos distintos com pelo menos uma resposta válida.
+	measure 'Pedidos avaliados' =
+			VAR Pedidos = VALUES(fct_orders[order_id])
+			RETURN
+			    CALCULATE(
+			        COALESCE(DISTINCTCOUNTNOBLANK(fct_order_reviews[order_id]), 0),
+			        KEEPFILTERS(TREATAS(Pedidos, fct_order_reviews[order_id])),
+			        KEEPFILTERS(fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5)
+			    )
+		formatString: #,0
+		displayFolder: Satisfação\Avaliações
+		lineageTag: e8303fd5-c45c-59a0-ba2c-73b0e43ceb6c
+
+		annotation ContratosOlist = ["L10"]
+
+	/// Média ponderada pelo número de respostas válidas.
+	measure 'Nota média por avaliação' =
+			DIVIDE([Soma das notas válidas], [Quantidade de avaliações])
+		formatString: 0.0000
+		displayFolder: Satisfação\Avaliações
+		lineageTag: 30cd8e3f-1d14-5aaf-adb2-a33f0a3ef775
+
+		annotation ContratosOlist = ["L11"]
+
+	/// Quantidade de respostas válidas com nota 1 ou 2.
+	measure 'Quantidade de avaliações negativas' =
+			VAR Pedidos = VALUES(fct_orders[order_id])
+			RETURN
+			    CALCULATE(
+			        COALESCE(COUNTROWS(fct_order_reviews), 0),
+			        KEEPFILTERS(TREATAS(Pedidos, fct_order_reviews[order_id])),
+			        KEEPFILTERS(fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5),
+			        KEEPFILTERS(fct_order_reviews[review_score] <= 2)
+			    )
+		formatString: #,0
+		displayFolder: Satisfação\Avaliações
+		lineageTag: c3f711aa-77b1-5c93-a464-965439852a9d
+
+		annotation ContratosOlist = ["L12"]
+
+	/// Proporção de respostas válidas com nota 1 ou 2.
+	measure 'Avaliações negativas' =
+			DIVIDE([Quantidade de avaliações negativas], [Quantidade de avaliações])
+		formatString: 0.00%
+		displayFolder: Satisfação\Avaliações
+		lineageTag: bfa3f9bb-fcba-5b0d-a28e-f984698986a9
+
+		annotation ContratosOlist = ["L12"]
+
+	/// Pedidos com ao menos uma resposta válida sobre o total de pedidos da população.
+	measure 'Cobertura de avaliações' =
+			DIVIDE([Pedidos avaliados], [Pedidos realizados])
+		formatString: 0.00%
+		displayFolder: Satisfação\Avaliações
+		lineageTag: 3f2ffc74-b036-51e7-9822-6271029a0741
+
+		annotation ContratosOlist = ["L13"]
+
+	/// Média da nota de cada pedido avaliado, com peso igual por pedido.
+	measure 'Nota média por pedido avaliado' =
+			VAR Pedidos = VALUES(fct_orders[order_id])
+			RETURN
+			    CALCULATE(
+			        AVERAGEX(SUMMARIZE(
+			            fct_order_reviews,
+			            fct_order_reviews[order_id],
+			            "@Nota", AVERAGE(fct_order_reviews[review_score])
+			        ), [@Nota]),
+			        KEEPFILTERS(TREATAS(Pedidos, fct_order_reviews[order_id])),
+			        KEEPFILTERS(fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5)
+			    )
+		formatString: 0.0000
+		displayFolder: Satisfação\Avaliações
+		lineageTag: 9db13cc3-1844-5eae-bdf3-19a620d274ec
+
+		annotation ContratosOlist = ["L14"]
+
+	/// Pedidos avaliados cuja média das notas válidas é de até 2.
+	measure 'Pedidos com nota média negativa' =
+			VAR Pedidos = VALUES(fct_orders[order_id])
+			RETURN
+			    CALCULATE(
+			        COALESCE(COUNTROWS(FILTER(SUMMARIZE(
+			            fct_order_reviews,
+			            fct_order_reviews[order_id],
+			            "@Nota", AVERAGE(fct_order_reviews[review_score])
+			        ), [@Nota] <= 2)), 0),
+			        KEEPFILTERS(TREATAS(Pedidos, fct_order_reviews[order_id])),
+			        KEEPFILTERS(fct_order_reviews[review_score] >= 1 && fct_order_reviews[review_score] <= 5)
+			    )
+		formatString: #,0
+		displayFolder: Satisfação\Avaliações
+		lineageTag: a1a0c1d4-25a7-5116-9ac3-bb3ebf0a1ca0
+
+	/// Parcela de pedidos avaliados com nota média de até 2.
+	measure 'Proporção de pedidos com nota média negativa' =
+			DIVIDE([Pedidos com nota média negativa], [Pedidos avaliados])
+		formatString: 0.00%
+		displayFolder: Satisfação\Avaliações
+		lineageTag: 40616081-a45e-5b26-a2a5-0a75b60c9e12
+
+	/// Parcela das respostas válidas em cada nota, com total de todas as notas.
+	measure 'Participação por nota' =
+			DIVIDE(
+			    [Quantidade de avaliações],
+			    CALCULATE([Quantidade de avaliações], REMOVEFILTERS(fct_order_reviews[review_score]))
+			)
+		formatString: 0.00%
+		displayFolder: Satisfação\Avaliações
+		lineageTag: e17d5e0d-a042-52a0-bf74-9b554bcf3425
+
+		annotation ContratosOlist = ["L17"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Entregas por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Entregas classificáveis], KEEPFILTERS(DiasNoGrupo))
+		formatString: #,0
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: 86a39e65-af44-598f-84d8-2b3838a577bc
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Respostas por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Quantidade de avaliações], KEEPFILTERS(DiasNoGrupo))
+		formatString: #,0
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: 8868c1f1-046a-52ee-ad0d-e7ab9bd8bc9a
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Pedidos avaliados por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Pedidos avaliados], KEEPFILTERS(DiasNoGrupo))
+		formatString: #,0
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: 1ef7cc6a-8991-5952-98f5-9025771d9f6b
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Nota média por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Nota média por avaliação], KEEPFILTERS(DiasNoGrupo))
+		formatString: 0.0000
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: a2dfbb81-553d-592e-a5ab-e8bef71b29ae
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Avaliações negativas por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Avaliações negativas], KEEPFILTERS(DiasNoGrupo))
+		formatString: 0.00%
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: e0647eb3-46f2-5ac9-8d47-318fd8002f18
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Cobertura por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Cobertura de avaliações], KEEPFILTERS(DiasNoGrupo))
+		formatString: 0.00%
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: adcd1325-c31c-5e90-ba1c-5b0e12eec399
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Nota média por pedido na faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Nota média por pedido avaliado], KEEPFILTERS(DiasNoGrupo))
+		formatString: 0.0000
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: ca5ce038-d820-530a-bda0-9f8d438bf621
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Recalcula o indicador para pedidos classificáveis nas faixas de atraso selecionadas.
+	measure 'Pedidos com nota média negativa por faixa de atraso' =
+			VAR Faixas = 'Faixa de atraso'
+			VAR DiasNoGrupo =
+			    FILTER(
+			        VALUES(fct_orders[days_vs_estimate]),
+			        VAR Dias = fct_orders[days_vs_estimate]
+			        RETURN
+			            NOT ISBLANK(Dias)
+			                && COUNTROWS(FILTER(Faixas,
+			                    (ISBLANK('Faixa de atraso'[mínimo]) || Dias >= 'Faixa de atraso'[mínimo])
+			                        && (ISBLANK('Faixa de atraso'[máximo]) || Dias <= 'Faixa de atraso'[máximo])
+			                )) > 0
+			    )
+			RETURN
+			    CALCULATE([Proporção de pedidos com nota média negativa], KEEPFILTERS(DiasNoGrupo))
+		formatString: 0.00%
+		displayFolder: Satisfação\Por faixa de atraso
+		lineageTag: 349c7cbe-e65c-5a61-8255-0dd157669b96
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Respostas · no prazo' =
+			CALCULATE([Quantidade de avaliações], KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto"}))
+		formatString: #,0
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 1ce14573-94f4-5017-bf03-125573ec90d3
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Respostas · em atrasadas' =
+			CALCULATE([Quantidade de avaliações], KEEPFILTERS(fct_orders[delivery_class] IN {"atrasada"}))
+		formatString: #,0
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 33b09168-8d1c-586d-9101-671d64c3350e
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Pedidos avaliados · no prazo' =
+			CALCULATE([Pedidos avaliados], KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto"}))
+		formatString: #,0
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 6e4aa3ae-cd06-5d78-9e7f-63e009522059
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Pedidos avaliados · em atrasadas' =
+			CALCULATE([Pedidos avaliados], KEEPFILTERS(fct_orders[delivery_class] IN {"atrasada"}))
+		formatString: #,0
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 18beb179-bbb3-596c-a1de-71859d1329d2
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Nota média · no prazo' =
+			CALCULATE([Nota média por avaliação], KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto"}))
+		formatString: 0.0000
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 337f05cb-35ae-5aca-80de-54b5770a51a3
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Nota média · em atrasadas' =
+			CALCULATE([Nota média por avaliação], KEEPFILTERS(fct_orders[delivery_class] IN {"atrasada"}))
+		formatString: 0.0000
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: ac39f813-bcfb-5000-8b31-ec375078f649
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Avaliações negativas · no prazo' =
+			CALCULATE([Avaliações negativas], KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto"}))
+		formatString: 0.00%
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 3bb846a4-1f4d-5a37-bbcb-b41b8cbd68a4
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Avaliações negativas · em atrasadas' =
+			CALCULATE([Avaliações negativas], KEEPFILTERS(fct_orders[delivery_class] IN {"atrasada"}))
+		formatString: 0.00%
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: a2419c85-a952-50dc-ae2b-1a3606efb455
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Cobertura de avaliações · no prazo' =
+			CALCULATE([Cobertura de avaliações], KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto"}))
+		formatString: 0.00%
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: e797ab1d-0fc5-5b27-b4e9-af3f2351f70c
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Indicador de satisfação com população de entregas classificáveis restrita à faixa.
+	measure 'Cobertura de avaliações · em atrasadas' =
+			CALCULATE([Cobertura de avaliações], KEEPFILTERS(fct_orders[delivery_class] IN {"atrasada"}))
+		formatString: 0.00%
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: c3f38b97-b70e-54df-8b45-4d2b2286680f
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Diferença em pontos percentuais entre atrasadas e entregas no prazo.
+	measure 'Diferença de avaliações negativas' =
+			VAR Atrasadas = [Avaliações negativas · em atrasadas]
+			VAR NoPrazo = [Avaliações negativas · no prazo]
+			RETURN
+			    IF(NOT ISBLANK(Atrasadas) && NOT ISBLANK(NoPrazo), (Atrasadas - NoPrazo) * 100)
+		formatString: 0.00" p.p."
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 6481e842-8378-5fb6-bc2d-4eb8534506e1
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Razão descritiva entre as proporções de atrasadas e entregas no prazo.
+	measure 'Razão de avaliações negativas' =
+			DIVIDE([Avaliações negativas · em atrasadas], [Avaliações negativas · no prazo])
+		formatString: 0.00"x"
+		displayFolder: Satisfação\No prazo e atrasadas
+		lineageTag: 1a3b3ed4-5ce2-58e5-9467-74fbb7691b60
+
+		annotation ContratosOlist = ["L16"]
+
+	/// Respostas válidas nos pedidos com prazo classificável.
+	measure 'Respostas em entregas classificáveis' =
+			CALCULATE(
+			    [Quantidade de avaliações],
+			    KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"})
+			)
+		formatString: #,0
+		displayFolder: Satisfação\Avaliações
+		lineageTag: fe41f633-806d-5370-9477-c1d0e6910e42
+
+	/// Proporção de avaliações negativas na população de entregas classificáveis.
+	measure 'Avaliações negativas em entregas classificáveis' =
+			CALCULATE(
+			    [Avaliações negativas],
+			    KEEPFILTERS(fct_orders[delivery_class] IN {"antecipada", "no_dia_previsto", "atrasada"})
+			)
+		formatString: 0.00%
+		displayFolder: Satisfação\Avaliações
+		lineageTag: 9632bea7-78bd-5679-91ba-f6ad98448c8d
+
 	partition fct_order_reviews = m
 		mode: import
 		source =
