@@ -43,6 +43,7 @@ function createMock() {
             this.primaryAxisAlignItems = "MIN";
             this.counterAxisAlignItems = "MIN";
             this.fillStyleId = this.strokeStyleId = "";
+            this.reactions = [];
         }
         appendChild(node) { this.insertChild(this.children.length, node); }
         insertChild(index, node) {
@@ -91,6 +92,7 @@ function createMock() {
         }
         async getMainComponentAsync() { return this.mainComponent || null; }
 
+        async setReactionsAsync(reactions) { this.reactions = JSON.parse(JSON.stringify(reactions)); }
         async setFillStyleIdAsync(id) { this.fillStyleId = id; }
         async setStrokeStyleIdAsync(id) { this.strokeStyleId = id; }
         async setTextStyleIdAsync(id) { this.textStyleId = id; }
@@ -832,6 +834,144 @@ async function runLogisticsTests(code, sourceCode) {
         "Layout e tooltips estimados, preservação das outras telas e atualização sem duplicação"];
 }
 
+
+async function runPrototypeTests(code, sourceCode) {
+    const {runPlugin, getMeta, setMeta, prototypeReactionSignature} =
+        new Function("console", code + "\nreturn {runPlugin,getMeta,setMeta,prototypeReactionSignature};")({log() {}, error() {}});
+    const source = new Function("console", sourceCode + "\nreturn runPlugin;")({log() {}, error() {}});
+    const api = createMock();
+    api.command = "prototype";
+    assert(!(await source(api)).ok && api.root.children.length === 1, "Comando 06 exige bundle");
+    api.command = "design";
+    assert((await runPlugin(api)).ok, "Biblioteca para protótipo");
+    api.command = "prototype";
+    assert(!(await runPlugin(api)).ok && api.root.children[2].children.length === 0, "Três telas obrigatórias");
+    for (const command of ["executive", "products", "logistics"]) {
+        api.command = command;
+        assert((await runPlugin(api)).ok, "Tela preparada: " + command);
+    }
+    const managed = key => api.root.findOne(n => getMeta(n) === key && n.type !== "INSTANCE");
+    const prefixes = ["executive", "products", "logistics"];
+    // A simulação não calcula Auto Layout. Materializa só as posições da sidebar
+    // usadas pelo teste, de acordo com a geometria declarada nos componentes.
+    for (const [index, prefix] of prefixes.entries()) {
+        for (const compact of [true, false]) {
+            const screen = managed(prefix + (compact ? "/compact" : "/expanded"));
+            const sidebar = screen.children.find(n => n.mainComponent === managed("nav/sidebar/" + index + "-" + compact));
+            const group = sidebar.children.find(n => n.name === "Navegação e identidade");
+            group.x = compact ? 12 : 16; group.y = 24;
+            const brand = group.children.find(n => n.name === "Identidade");
+            const toggle = brand.children.find(n => n.name === "Recolhimento");
+            toggle.x = compact ? 8 : 168; toggle.y = compact ? 48 : 16;
+            const items = group.children.filter(n => n.type === "INSTANCE");
+            items.forEach((item, i) => { item.x = 0; item.y = (compact ? 104 : 72) + i * 52; });
+        }
+    }
+    const dashboard = api.root.children[2];
+    const visualSignature = parent => JSON.stringify([parent, ...parent.findAll(() => true)]
+        .filter(n => !getMeta(n).startsWith("prototype/") && !getMeta(n).startsWith("section/prototype")
+            && ![n, ...ancestors(n)].some(a => getMeta(a) === "prototype/filters"))
+        .map(n => [n.id,n.type,n.name,n.x,n.y,n.width,n.height,n.characters,n.visible,n.fillStyleId,n.strokeStyleId,n.textStyleId,n.mainComponent?.id]));
+    function ancestors(node) {
+        const result = [];
+        for (let parent = node.parent; parent; parent = parent.parent) result.push(parent);
+        return result;
+    }
+    const library = visualSignature(api.root.children[1]);
+    const preserved = prefixes.map(prefix => visualSignature(managed(prefix + "/content")));
+    const compact = prefixes.map(prefix => managed(prefix + "/compact"));
+    const expanded = prefixes.map(prefix => managed(prefix + "/expanded"));
+    const allBefore = dashboard.findAll(() => true).map(n => n.id);
+    const manual = api.createRectangle();
+    manual.name = "Anotação independente";
+    dashboard.appendChild(manual);
+    api.command = "prototype";
+    let result = await runPlugin(api);
+    assert(result.ok, "Prototipação: " + result.error);
+    assert(api.root.children.length === 3 && api.currentPage === dashboard && dashboard.selection[0] === compact[0], "Página e início selecionado");
+    assert(result.warnings.some(w => w.includes("ponto inicial")), "Propriedade somente de leitura informada");
+    assert(allBefore.every(id => dashboard.findOne(n => n.id === id)), "IDs anteriores preservados");
+    assert(visualSignature(api.root.children[1]) === library && prefixes.every((prefix,i) =>
+        visualSignature(managed(prefix + "/content")) === preserved[i]), "Biblioteca e masters preservados");
+    const action = node => {
+        const clicks = node.reactions.filter(r => r.trigger?.type === "ON_CLICK");
+        assert(clicks.length === 1 && clicks[0].actions.length === 1, "Clique único: " + node.name);
+        return clicks[0].actions[0];
+    };
+    const hot = key => managed("prototype/hotspot/" + key);
+    const filter = managed("prototype/filters");
+    assert(filter.width === 1440 && filter.height === 810 && filter.parent === managed("section/prototype"), "Overlay compartilhado");
+    for (const [index,prefix] of prefixes.entries()) {
+        assert(action(hot(prefix + "/compact/toggle")).destinationId === expanded[index].id
+            && action(hot(prefix + "/expanded/toggle")).destinationId === compact[index].id
+            && action(managed(prefix + "/overlay")).destinationId === compact[index].id, "Abertura e fechamento");
+        for (let target = 0; target < 3; target++) {
+            if (target !== index) assert(action(hot(prefix + "/compact/nav/" + target)).destinationId === compact[target].id, "Navegação compacta");
+            else assert(!hot(prefix + "/compact/nav/" + target), "Sem autonav no item ativo");
+            assert(action(hot(prefix + "/expanded/nav/" + target)).destinationId === compact[target].id, "Navegação expandida");
+        }
+        assert(action(hot(prefix + "/filters")).navigation === "OVERLAY"
+            && action(hot(prefix + "/filters")).destinationId === filter.id, "Filtros compartilhados");
+        assert(action(hot(prefix + "/tooltip/0")).destinationId === managed(prefix + "/tooltip-example").id
+            && action(managed(prefix + "/tooltip-example")).type === "CLOSE", "Tooltip representativo com retorno");
+    }
+    assert(action(hot("logistics/tooltip/1")).navigation === "OVERLAY"
+        && action(hot("logistics/tooltip/2")).navigation === "OVERLAY", "População de avaliações e prazos");
+    const panel = managed("prototype/filters/panel");
+    const apply = panel.children.find(n => n.mainComponent === managed("controls/primary/Padrão"));
+    for (const control of [managed("prototype/filters/close"), managed("prototype/filters/outside"), apply]) {
+        assert(action(control).type === "CLOSE", "Retorno do painel");
+    }
+    const hotspots = dashboard.findAll(n => getMeta(n).startsWith("prototype/hotspot/"));
+    assert(hotspots.length === 29 && hotspots.every(n => n.x >= 0 && n.y >= 0 && n.x+n.width <= n.parent.width
+        && n.y+n.height <= n.parent.height && n.fills[0].opacity === 0), "Áreas transparentes dentro dos frames");
+    const panelText = panel.children.filter(n => n.type === "TEXT");
+    for (const node of panel.children) {
+        const style = api.allResources().find(r => r.id === node.textStyleId);
+        const fontSize = style?.fontSize ?? node.fontSize ?? 12;
+        const line = style?.lineHeight?.value ?? node.lineHeight?.value ?? 18;
+        const height = node.type === "TEXT" ? Math.max(1, Math.ceil(node.characters.length * fontSize * .54 / node.width)) * line : node.height;
+        assert(node.x >= 0 && node.y >= 0 && node.x + node.width <= panel.width
+            && node.y + height <= panel.height, "Limites estimados do painel: " + node.name);
+    }
+    assert(panelText.some(n => n.characters.includes("fotografia histórica fixa"))
+        && panelText.some(n => n.characters.includes("indisponíveis como filtros globais")), "Escopo demonstrativo explícito");
+    for (const prefix of prefixes) {
+        const content = managed(prefix + "/content");
+        const modules = content.children.filter(n => n.type === "FRAME" || (n.type === "INSTANCE" && n.width === 318));
+        const expected = [[0,124,318,128],[334,124,318,128],[668,124,318,128],[1002,124,318,128],
+            [0,268,875,248],[891,268,429,248],[0,532,652,230],[668,532,652,230]];
+        assert(modules.length === expected.length && modules.every((node,i) =>
+            [node.x,node.y,node.width,node.height].every((value,j) => value === expected[i][j])),
+            "Coordenadas de handoff: " + prefix);
+    }
+    const count = api.root.findAll(() => true).length;
+    result = await runPlugin(api);
+    assert(result.ok && result.created === 0 && result.updated === 0 && api.root.findAll(() => true).length === count, "Reexecução sem duplicação");
+    // Um destino anterior gerenciado pode ser corrigido, com preservação de gatilho distinto.
+    const trigger = hot("executive/compact/toggle");
+    const old = {trigger:{type:"ON_CLICK"},actions:[{type:"NODE",destinationId:compact[1].id,navigation:"NAVIGATE",transition:null}]};
+    const hover = {trigger:{type:"ON_HOVER"},actions:[{type:"NODE",destinationId:compact[2].id,navigation:"NAVIGATE",transition:null}]};
+    await trigger.setReactionsAsync([old, hover]);
+    setMeta(trigger, "prototype_applied", prototypeReactionSignature(old));
+    result = await runPlugin(api);
+    assert(result.ok && result.created === 0 && action(trigger).destinationId === expanded[0].id
+        && trigger.reactions.some(r => r.trigger.type === "ON_HOVER"), "Atualiza conexão gerenciada e preserva gatilho distinto");
+    // Edição manual não pode ser substituída nem criar uma cópia do controle.
+    await trigger.setReactionsAsync([old, hover]);
+    const before = JSON.stringify(trigger.reactions);
+    result = await runPlugin(api);
+    assert(!result.ok && result.error.includes("Interação manual preservada") && JSON.stringify(trigger.reactions) === before
+        && api.root.findAll(() => true).length === count, "Conflito preservado");
+    for (const command of ["design", "executive", "products", "logistics"]) {
+        api.command = command;
+        result = await runPlugin(api);
+        assert(result.ok && api.root.findAll(() => true).length === count, "Comando anterior preserva protótipo: " + command);
+    }
+    return ["Prototipação: frames aprovados, navegação, sobreposição, filtros e tooltips",
+        "Conexões conservadoras, reexecução, preservação de IDs, ajustes e comandos anteriores"];
+}
+
 if (typeof module !== "undefined" && typeof require !== "undefined" && require.main === module) {
     const fs = require("node:fs");
     const path = require("node:path");
@@ -844,7 +984,8 @@ if (typeof module !== "undefined" && typeof require !== "undefined" && require.m
             const executive = await runExecutiveTests(bundle, source);
             const products = await runProductsTests(bundle, source);
             const logistics = await runLogisticsTests(bundle, source);
-            for (const title of [...results, ...executive, ...products, ...logistics]) console.log("OK · " + title);
+            const prototype = await runPrototypeTests(bundle, source);
+            for (const title of [...results, ...executive, ...products, ...logistics, ...prototype]) console.log("OK · " + title);
         })
         .catch(error => { console.error(error); process.exitCode = 1; });
 }

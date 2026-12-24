@@ -10,7 +10,7 @@ Referências de direção visual: [Sales Analytics Dashboard](https://www.figma.
 | --- | --- |
 | 01 — Referências | Inspirações e imagens adicionadas manualmente |
 | 02 — Design System | Identidade visual, cores e tokens, tipografia, grid e espaçamento, ícones, navegação, cartões de KPI, botões e filtros, gráficos e tabelas, estados e informações contextuais |
-| 03 — Dashboard | Área destinada às três telas analíticas |
+| 03 — Dashboard | Wireframes, três telas analíticas com dois estados de navegação, tooltips e painel complementar de filtros |
 
 O plugin possui um comando de validação separado para verificar a criação nativa em uma seção temporária na página de design system. O gerador prepara a biblioteca de componentes e o exemplo de grid.
 
@@ -124,7 +124,7 @@ Os estilos dedicados preservam os estilos locais existentes.
 | Item de navegação / ícone | 44 / 24 |
 | Sombra | x=0, y=2, desfoque 8, opacidade 6,5% |
 
-O estado padrão usa a navegação compacta. A abertura expande o menu de 72 para 232 px, cobrindo temporariamente 136 px da área útil. O conteúdo mantém a origem x=96 e as mesmas dimensões nos dois estados. A área de fechamento de x=232 a x=1440 fica na camada superior do conteúdo apenas quando o menu está aberto. A biblioteca mantém o exemplar de KPI mestre de 278 px, com Auto Layout responsivo para 318 px no grid do relatório. Esse padrão será aplicado às três telas.
+O estado padrão usa a navegação compacta. A abertura expande o menu de 72 para 232 px, cobrindo temporariamente 136 px da área útil. O conteúdo mantém a origem x=96 e as mesmas dimensões nos dois estados. A área de fechamento de x=232 a x=1440 fica na camada superior do conteúdo apenas quando o menu está aberto. A biblioteca mantém o exemplar de KPI mestre de 278 px, com Auto Layout responsivo para 318 px no grid do relatório. Esse padrão está presente nas três telas aprovadas. O painel de filtros e as conexões utilizam os mesmos tokens e controles e foram aprovados no modo de apresentação. [Protótipo](prototype.md)
 
 ## Validação
 

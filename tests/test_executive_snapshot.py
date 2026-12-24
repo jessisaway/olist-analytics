@@ -117,7 +117,7 @@ class ExecutiveSnapshotTest(unittest.TestCase):
                                                        logistics_snapshot=self.logistics)
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             self.assertEqual(manifest["networkAccess"]["allowedDomains"], ["none"])
-            self.assertEqual([item["command"] for item in manifest["menu"]], ["test", "design", "executive", "products", "logistics"])
+            self.assertEqual([item["command"] for item in manifest["menu"]], ["test", "design", "executive", "products", "logistics", "prototype"])
             code = output / manifest["main"]
             first = code.read_bytes()
             self.assertIn(b"const EXECUTIVE_SNAPSHOT =", first)
@@ -126,6 +126,7 @@ class ExecutiveSnapshotTest(unittest.TestCase):
             self.assertIn(b"function runProductsClients", first)
             self.assertIn(b"const LOGISTICS_SNAPSHOT =", first)
             self.assertIn(b"function runLogisticsSatisfaction", first)
+            self.assertIn(b"function runPrototype", first)
             prepare.write_local_plugin(self.snapshot, output, products_snapshot=self.products,
                                                        logistics_snapshot=self.logistics)
             self.assertEqual(code.read_bytes(), first)

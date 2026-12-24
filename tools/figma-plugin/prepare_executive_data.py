@@ -292,11 +292,12 @@ def write_local_plugin(snapshot, output_dir=OUTPUT_DIR, products_snapshot=None, 
     executive = (PLUGIN_DIR / "executive.js").read_text(encoding="utf-8")
     products = (PLUGIN_DIR / "products_clients.js").read_text(encoding="utf-8")
     logistics = (PLUGIN_DIR / "logistics_satisfaction.js").read_text(encoding="utf-8")
+    prototype = (PLUGIN_DIR / "prototype.js").read_text(encoding="utf-8")
     logistics_data = json.dumps(logistics_snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     data = json.dumps(snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     product_data = json.dumps(products_snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     source = '"use strict";\n// Agregados gerados localmente. Não versionar.\nconst EXECUTIVE_SNAPSHOT = '
-    source += data + ";\nconst PRODUCTS_SNAPSHOT = " + product_data + ";\nconst LOGISTICS_SNAPSHOT = " + logistics_data + ";\n\n" + executive + "\n\n" + products + "\n\n" + logistics + "\n\n" + base
+    source += data + ";\nconst PRODUCTS_SNAPSHOT = " + product_data + ";\nconst LOGISTICS_SNAPSHOT = " + logistics_data + ";\n\n" + executive + "\n\n" + products + "\n\n" + logistics + "\n\n" + prototype + "\n\n" + base
     output_dir.mkdir(parents=True, exist_ok=True)
     for filename, content in (("code.js", source),
                               ("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")):

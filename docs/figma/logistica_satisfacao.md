@@ -81,6 +81,6 @@ Período de compra e UF de cadastro recalculam os universos elegíveis. L01, L03
 
 ## Geração local
 
-O preparador `tools/figma-plugin/prepare_executive_data.py` executa as consultas uma vez, valida reconciliações e inclui apenas agregados em `LOGISTICS_SNAPSHOT`. Execute o comando 05 no manifesto local gerado após preparar a biblioteca e as telas existentes. A seção contém wireframe, master compacto, estado expandido por instância e exemplos de tooltips. Os identificadores persistentes e o mecanismo conservador de atualização preservam ajustes manuais. A validação automatizada simula a API e estima os limites dos textos. A renderização e aprovação visual dependem do Figma Desktop.
+O preparador `tools/figma-plugin/prepare_executive_data.py` executa as consultas uma vez, valida reconciliações e inclui apenas agregados em `LOGISTICS_SNAPSHOT`. Execute o comando 05 no manifesto local gerado após preparar a biblioteca e as telas existentes. A seção contém wireframe, master compacto, estado expandido por instância e exemplos de tooltips. Os identificadores persistentes e o mecanismo conservador de atualização preservam ajustes manuais. A validação automatizada simula a API e estima os limites dos textos. A tela foi aprovada visualmente no Figma Desktop durante a validação do protótipo navegável. [Validação manual](prototype.md#validação-manual-aprovada)
 
 [Contratos e populações](../kpi_dictionary.md) · [Regras de negócio](../business_rules.md) · [Análise de negócio](../../reports/business_analysis_report.md) · [Instruções de geração](plugin_setup.md)
