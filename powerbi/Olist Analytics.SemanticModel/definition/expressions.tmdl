@@ -1,0 +1,1 @@
+expression PastaModelo = "CONFIGURE_PASTA_MODELO" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]

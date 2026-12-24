@@ -231,3 +231,9 @@ __marimo__/
 *.duckdb
 *.duckdb.wal
 /.tools/
+
+# Estado local e exportações do Power BI Desktop
+**/.pbi/localSettings.json
+**/.pbi/unappliedChanges.json
+*.abf
+*.pbix

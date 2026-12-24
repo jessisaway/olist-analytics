@@ -1,0 +1,21 @@
+// Totais gerais e pedidos entregues. O status é aplicado a cada fato por order_id.
+EVALUATE
+VAR PedidosEntregues =
+    CALCULATETABLE(VALUES(fct_orders[order_id]), fct_orders[order_status] = "delivered")
+RETURN
+    ROW(
+        "dim_customer", COUNTROWS(dim_customer),
+        "dim_date", COUNTROWS(dim_date),
+        "dim_product", COUNTROWS(dim_product),
+        "dim_seller", COUNTROWS(dim_seller),
+        "fct_order_items", COUNTROWS(fct_order_items),
+        "fct_order_payments", COUNTROWS(fct_order_payments),
+        "fct_order_reviews", COUNTROWS(fct_order_reviews),
+        "fct_orders", COUNTROWS(fct_orders),
+        "preco_base", SUM(fct_order_items[price]),
+        "frete_base", SUM(fct_order_items[freight_value]),
+        "pagamento_base", SUM(fct_order_payments[payment_value]),
+        "preco_entregues", CALCULATE(SUM(fct_order_items[price]), TREATAS(PedidosEntregues, fct_order_items[order_id])),
+        "frete_entregues", CALCULATE(SUM(fct_order_items[freight_value]), TREATAS(PedidosEntregues, fct_order_items[order_id])),
+        "pagamento_entregues", CALCULATE(SUM(fct_order_payments[payment_value]), TREATAS(PedidosEntregues, fct_order_payments[order_id]))
+    )

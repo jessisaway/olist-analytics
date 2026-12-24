@@ -1,0 +1,53 @@
+// Compara seis recortes com a base para os quatro fatos.
+EVALUATE
+UNION(
+    ROW(
+        "recorte", "base",
+        "fct_order_items", COUNTROWS(fct_order_items),
+        "fct_order_payments", COUNTROWS(fct_order_payments),
+        "fct_order_reviews", COUNTROWS(fct_order_reviews),
+        "fct_orders", COUNTROWS(fct_orders)
+    ),
+    ROW(
+        "recorte", "data",
+        "fct_order_items", COALESCE(CALCULATE(COUNTROWS(fct_order_items), dim_date[date_key] = DATE(2017, 11, 24)), 0),
+        "fct_order_payments", COALESCE(CALCULATE(COUNTROWS(fct_order_payments), dim_date[date_key] = DATE(2017, 11, 24)), 0),
+        "fct_order_reviews", COALESCE(CALCULATE(COUNTROWS(fct_order_reviews), dim_date[date_key] = DATE(2017, 11, 24)), 0),
+        "fct_orders", COALESCE(CALCULATE(COUNTROWS(fct_orders), dim_date[date_key] = DATE(2017, 11, 24)), 0)
+    ),
+    ROW(
+        "recorte", "cliente",
+        "fct_order_items", COALESCE(CALCULATE(COUNTROWS(fct_order_items), dim_customer[customer_id] = MIN(dim_customer[customer_id])), 0),
+        "fct_order_payments", COALESCE(CALCULATE(COUNTROWS(fct_order_payments), dim_customer[customer_id] = MIN(dim_customer[customer_id])), 0),
+        "fct_order_reviews", COALESCE(CALCULATE(COUNTROWS(fct_order_reviews), dim_customer[customer_id] = MIN(dim_customer[customer_id])), 0),
+        "fct_orders", COALESCE(CALCULATE(COUNTROWS(fct_orders), dim_customer[customer_id] = MIN(dim_customer[customer_id])), 0)
+    ),
+    ROW(
+        "recorte", "uf",
+        "fct_order_items", COALESCE(CALCULATE(COUNTROWS(fct_order_items), dim_customer[customer_state] = "SP"), 0),
+        "fct_order_payments", COALESCE(CALCULATE(COUNTROWS(fct_order_payments), dim_customer[customer_state] = "SP"), 0),
+        "fct_order_reviews", COALESCE(CALCULATE(COUNTROWS(fct_order_reviews), dim_customer[customer_state] = "SP"), 0),
+        "fct_orders", COALESCE(CALCULATE(COUNTROWS(fct_orders), dim_customer[customer_state] = "SP"), 0)
+    ),
+    ROW(
+        "recorte", "produto",
+        "fct_order_items", COALESCE(CALCULATE(COUNTROWS(fct_order_items), dim_product[product_id] = MIN(dim_product[product_id])), 0),
+        "fct_order_payments", COALESCE(CALCULATE(COUNTROWS(fct_order_payments), dim_product[product_id] = MIN(dim_product[product_id])), 0),
+        "fct_order_reviews", COALESCE(CALCULATE(COUNTROWS(fct_order_reviews), dim_product[product_id] = MIN(dim_product[product_id])), 0),
+        "fct_orders", COALESCE(CALCULATE(COUNTROWS(fct_orders), dim_product[product_id] = MIN(dim_product[product_id])), 0)
+    ),
+    ROW(
+        "recorte", "vendedor",
+        "fct_order_items", COALESCE(CALCULATE(COUNTROWS(fct_order_items), dim_seller[seller_id] = MIN(dim_seller[seller_id])), 0),
+        "fct_order_payments", COALESCE(CALCULATE(COUNTROWS(fct_order_payments), dim_seller[seller_id] = MIN(dim_seller[seller_id])), 0),
+        "fct_order_reviews", COALESCE(CALCULATE(COUNTROWS(fct_order_reviews), dim_seller[seller_id] = MIN(dim_seller[seller_id])), 0),
+        "fct_orders", COALESCE(CALCULATE(COUNTROWS(fct_orders), dim_seller[seller_id] = MIN(dim_seller[seller_id])), 0)
+    ),
+    ROW(
+        "recorte", "status",
+        "fct_order_items", COALESCE(CALCULATE(COUNTROWS(fct_order_items), fct_orders[order_status] = "delivered"), 0),
+        "fct_order_payments", COALESCE(CALCULATE(COUNTROWS(fct_order_payments), fct_orders[order_status] = "delivered"), 0),
+        "fct_order_reviews", COALESCE(CALCULATE(COUNTROWS(fct_order_reviews), fct_orders[order_status] = "delivered"), 0),
+        "fct_orders", COALESCE(CALCULATE(COUNTROWS(fct_orders), fct_orders[order_status] = "delivered"), 0)
+    )
+)

@@ -1,0 +1,178 @@
+/// Pedidos, status, datas operacionais e indicadores de qualidade.
+table fct_orders
+	lineageTag: b81322d2-cc88-42c8-b361-79460482edb1
+
+	column order_id
+		lineageTag: be187dc1-b7fe-4e37-8b62-5caea866b5f5
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: order_id
+
+	/// Identificador do cliente no contexto do pedido.
+	column customer_id
+		lineageTag: ad8a35ad-05ff-4eaa-80b5-529b80aaaf4c
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	/// Status do pedido no histórico da origem.
+	column order_status
+		lineageTag: b5d094b0-8948-455b-824d-e8a3913cf4b3
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column order_purchase_timestamp
+		lineageTag: 3b2c238e-1eee-42ac-ab8f-1cd7c9b06c72
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column order_approved_at
+		lineageTag: ac5fde37-c91e-4880-9514-810878bf33bb
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+	column order_delivered_carrier_date
+		lineageTag: ff5d9674-4d65-490a-8fe0-e90ae28d3c70
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+	column order_delivered_customer_date
+		lineageTag: a8d5ba89-f3e2-4d97-b721-a6ae9bcc7d1b
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+	column order_estimated_delivery_date
+		lineageTag: 8b7c91c2-5a4a-44a3-874b-ad68de44a854
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+	/// Data civil da compra; chave utilizada no relacionamento com o calendário.
+	column purchase_date
+		lineageTag: a218e976-e9cf-49b6-8434-bfdce22f0dea
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column approval_date
+		lineageTag: ff6c1c46-a7a0-40ec-8b82-58eb4779f9d0
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: approval_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column carrier_date
+		lineageTag: a4e55f3a-f1cb-4bcf-84ba-8d61e756fdac
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: carrier_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delivery_date
+		lineageTag: 94e38eeb-3e99-47ef-9834-69dd92a91cec
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estimated_delivery_date
+		lineageTag: 1f4cbc79-2d38-4d38-8f15-aeb9ccfb049f
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: estimated_delivery_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column approval_before_purchase
+		lineageTag: 8e2b3dfc-d8cc-4728-b8c6-4e49b3a3fe5e
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: approval_before_purchase
+
+	column carrier_before_purchase
+		lineageTag: b54b640e-7dbd-45d2-be5a-efd35fe46514
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: carrier_before_purchase
+
+	column carrier_before_approval
+		lineageTag: bd1002dc-f2bd-4abe-a57b-5c1333a8a499
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: carrier_before_approval
+
+	column delivery_before_purchase
+		lineageTag: 0651d54c-77aa-4e4a-9a0d-e8d81a2b0041
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: delivery_before_purchase
+
+	column delivery_before_carrier
+		lineageTag: 8ba157a8-5212-4312-8f2a-96d2bff83aeb
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: delivery_before_carrier
+
+	column estimate_before_purchase_day
+		lineageTag: 20da63e5-b198-4230-9892-4e373ee7df10
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: estimate_before_purchase_day
+
+	column has_items
+		lineageTag: ed7594f5-830a-47fd-a99f-559686c326a7
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: has_items
+
+	column has_payment
+		lineageTag: caa1f5ed-c6e6-4cc9-b410-7c80138442a3
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: has_payment
+
+	column has_review
+		lineageTag: 219f8526-c420-469c-a5ae-8d97ef6631f7
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: has_review
+
+	partition fct_orders = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\fct_orders.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"order_id", type text}, {"customer_id", type text}, {"order_status", type text}, {"order_purchase_timestamp", type datetime}, {"order_approved_at", type datetime}, {"order_delivered_carrier_date", type datetime}, {"order_delivered_customer_date", type datetime}, {"order_estimated_delivery_date", type datetime}, {"purchase_date", type date}, {"approval_date", type date}, {"carrier_date", type date}, {"delivery_date", type date}, {"estimated_delivery_date", type date}, {"approval_before_purchase", type logical}, {"carrier_before_purchase", type logical}, {"carrier_before_approval", type logical}, {"delivery_before_purchase", type logical}, {"delivery_before_carrier", type logical}, {"estimate_before_purchase_day", type logical}, {"has_items", type logical}, {"has_payment", type logical}, {"has_review", type logical}}, "pt-BR")
+				in
+					Tipos

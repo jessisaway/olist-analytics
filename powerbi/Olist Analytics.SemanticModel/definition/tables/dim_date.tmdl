@@ -1,0 +1,107 @@
+/// Calendário contínuo para análise pela data de compra.
+table dim_date
+	lineageTag: 07c97f77-cc90-49a4-a428-df45ee14e19c
+	dataCategory: Time
+
+	/// Data civil que identifica uma linha do calendário.
+	column date_key
+		lineageTag: a1731edb-ddac-4b77-b466-9df0a8d726c4
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		lineageTag: 53680b94-8fdd-473c-b891-f8b698bb3d7d
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		lineageTag: f5d5d239-0f2a-41d8-8e54-7b88de0856c6
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		lineageTag: bb7bbbb0-e2a7-4c73-9df6-7b4b641669fa
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: month
+
+	column day_of_month
+		lineageTag: 718593d5-83da-40ce-b1f6-a2b89e111da8
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column iso_weekday
+		lineageTag: 29a7f331-af20-4810-933e-5e93435cc6ea
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: iso_weekday
+
+	column month_start
+		lineageTag: af39db1b-3e95-42ee-b239-0a34637761d4
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Classificação da cobertura observada das compras.
+	column purchase_coverage
+		lineageTag: c2599a5f-0f9a-4166-acd6-61b112e2d345
+		dataType: string
+		summarizeBy: none
+		sourceColumn: purchase_coverage
+
+	column month_name_pt
+		lineageTag: 026cc12e-e591-4c1a-a7d3-110e18f38227
+		dataType: string
+		sortByColumn: month
+		summarizeBy: none
+		sourceColumn: month_name_pt
+
+	column month_short_pt
+		lineageTag: 5b28e07c-1311-4606-a89c-8b01d9f32793
+		dataType: string
+		sortByColumn: month
+		summarizeBy: none
+		sourceColumn: month_short_pt
+
+	column year_month_label
+		lineageTag: e3e2c6bd-6ae0-491e-aacb-417707ea5a35
+		dataType: string
+		sortByColumn: year_month_key
+		summarizeBy: none
+		sourceColumn: year_month_label
+
+	column year_month_key
+		lineageTag: a13ee2dd-d686-4070-9df6-7515dca20d46
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column weekday_name_pt
+		lineageTag: 587fde61-9034-4423-98ea-3323e4e7a956
+		dataType: string
+		sortByColumn: iso_weekday
+		summarizeBy: none
+		sourceColumn: weekday_name_pt
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+					Pasta = if PastaModelo = "CONFIGURE_PASTA_MODELO" then error "Configure o parâmetro PastaModelo com a pasta dos Parquets." else Text.TrimEnd(PastaModelo, {"\", "/"}),
+					Origem = Parquet.Document(File.Contents(Pasta & "\dim_date.parquet")),
+					Tipos = Table.TransformColumnTypes(Origem, {{"date_key", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"day_of_month", Int64.Type}, {"iso_weekday", Int64.Type}, {"month_start", type date}, {"purchase_coverage", type text}, {"month_name_pt", type text}, {"month_short_pt", type text}, {"year_month_label", type text}, {"year_month_key", Int64.Type}, {"weekday_name_pt", type text}}, "pt-BR")
+				in
+					Tipos
