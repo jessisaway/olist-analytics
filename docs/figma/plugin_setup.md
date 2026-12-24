@@ -41,7 +41,7 @@ Com o modelo dimensional disponível localmente, execute na raiz do repositório
 python tools/figma-plugin/prepare_executive_data.py
 ```
 
-Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponíveis. A preparação executa as consultas aprovadas em memória, verifica as reconciliações e empacota as fotografias agregadas em `.tools/figma-dashboard/code.js` e `.tools/figma-dashboard/manifest.json`. Esses arquivos são locais e ignorados pelo Git. A cópia mantém o mesmo ID de desenvolvimento e os quatro comandos do plugin, com rede desabilitada.
+Use o mesmo ambiente Python do projeto, com Pandas, DuckDB e PyArrow disponíveis. A preparação executa as consultas aprovadas em memória, verifica as reconciliações e empacota as fotografias agregadas em `.tools/figma-dashboard/code.js` e `.tools/figma-dashboard/manifest.json`. Esses arquivos são locais e ignorados pelo Git. A cópia mantém o mesmo ID de desenvolvimento e os cinco comandos do plugin, com rede desabilitada.
 
 1. No Figma Desktop, abra o arquivo **Olist Analytics — Dashboard UI Design**.
 2. Importe `.tools/figma-dashboard/manifest.json` pelo menu **Plugins → Development → Import plugin from manifest…**. Caso o editor mantenha o registro anterior, selecione novamente o manifesto gerado para atualizar o caminho do plugin.
@@ -57,7 +57,7 @@ Ao atualizar os dados, execute novamente o preparador Python e o comando 03 no m
 
 ## Gerar ou atualizar Produtos e Clientes
 
-Execute o mesmo preparador local `python tools/figma-plugin/prepare_executive_data.py` para empacotar ambas as fotografias agregadas. Importe novamente `.tools/figma-dashboard/manifest.json` no Figma Desktop para carregar o novo comando. Mantenha o arquivo de design existente e a Visão Executiva aprovada.
+Execute o mesmo preparador local `python tools/figma-plugin/prepare_executive_data.py` para empacotar as três fotografias agregadas. Importe novamente `.tools/figma-dashboard/manifest.json` no Figma Desktop para carregar o novo comando. Mantenha o arquivo de design existente e a Visão Executiva aprovada.
 
 1. Execute **04 · Gerar ou atualizar Produtos e Clientes**.
 2. Na página **03 — Dashboard**, confira a seção **Produtos e Clientes**, abaixo das seções existentes, com wireframe, estado compacto padrão, estado expandido por sobreposição e exemplo de tooltip.
@@ -67,6 +67,18 @@ Execute o mesmo preparador local `python tools/figma-plugin/prepare_executive_da
 O comando 04 usa estilos e componentes refinados existentes e mantém os frames da Visão Executiva. A fotografia utiliza o mesmo mecanismo de atualização conservadora dos campos agregados. Se o plugin sinalizar um recurso refinado ausente, revise a preparação do design system e da Visão Executiva antes de continuar.
 
 [Resultados e limitações](produtos_clientes.md) · [Wireframe e coordenadas](wireframes.md)
+
+
+## Gerar ou atualizar Logística e Satisfação
+
+Execute na raiz do projeto `python tools/figma-plugin/prepare_executive_data.py` com o modelo local disponível e importe novamente `.tools/figma-dashboard/manifest.json` no Figma Desktop.
+
+1. Abra o arquivo existente com as duas telas aprovadas e execute **05 · Gerar ou atualizar Logística e Satisfação**.
+2. Confira a nova seção na página **03 — Dashboard**, incluindo wireframe, estado compacto, estado expandido e área de tooltips.
+3. Verifique os quatro KPIs, as cinco faixas de atraso, os recortes de UF, as faixas de prazo e a distribuição de notas. Confira a seleção correta da página e os tokens de cor semânticos.
+4. Execute novamente o comando 05. Com a mesma fotografia, espere zero novos objetos e zero recursos atualizados. As seções anteriores devem permanecer intactas.
+
+A atualização utiliza a mesma estratégia conservadora de metadados das outras telas. Uma fotografia divergente exige que os campos vinculados mantenham os valores anteriormente aplicados. [Resultados e critérios](logistica_satisfacao.md) · [Coordenadas](wireframes.md)
 
 ## Estratégia de reexecução e atualização
 

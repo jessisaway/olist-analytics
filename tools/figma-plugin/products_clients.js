@@ -97,7 +97,7 @@ function productsBindings(data) {
     return specs;
 }
 
-function prepareProductsLibrary(ctx) {
+function prepareRefinedDashboardLibrary(ctx, pageIndex, variants) {
     // A biblioteca está aprovada. Apenas consulta os estilos e componentes existentes.
     prepareExecutiveLibrary(ctx);
     for (const role of ["execTitle", "execSubtitle", "execChartTitle", "execText", "execNote",
@@ -108,16 +108,20 @@ function prepareProductsLibrary(ctx) {
         }
         ctx.textStyles[role] = style;
     }
-    for (const key of ["nav/sidebar/1-false", "nav/sidebar/1-true"]) {
+    for (const key of ["nav/sidebar/" + pageIndex + "-false", "nav/sidebar/" + pageIndex + "-true"]) {
         if (!currentNavigation(executiveMaster(ctx, key))) {
-            throw new Error("Navegação de Produtos e Clientes ainda precisa da revisão aprovada.");
+            throw new Error("Navegação da página ainda precisa da revisão aprovada.");
         }
     }
-    for (const variant of ["principal", "secundario", "percentual", "monetario"]) {
+    for (const variant of variants) {
         if (getMeta(executiveMaster(ctx, "kpi/cards/" + variant), "kpi_visual_revision") !== "2") {
             throw new Error("Cartão KPI ainda precisa da revisão aprovada: " + variant);
         }
     }
+}
+
+function prepareProductsLibrary(ctx) {
+    prepareRefinedDashboardLibrary(ctx, 1, ["principal", "secundario", "percentual", "monetario"]);
     executiveMaster(ctx, "icons/users");
 }
 

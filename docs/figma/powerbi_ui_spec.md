@@ -41,6 +41,23 @@ A quantidade de itens é a métrica inicial. Os parâmetros de campos, se adotad
 
 [Parâmetros de campos](https://learn.microsoft.com/pt-br/power-bi/create-reports/power-bi-field-parameters) · [Interações entre visuais](https://learn.microsoft.com/pt-br/power-bi/create-reports/service-reports-visual-interactions) · [Regras de filtros e resultados](produtos_clientes.md)
 
+
+## Logística e Satisfação
+
+A página segue [Wireframes](wireframes.md) e a navegação aprovada.
+
+| Elemento | Implementação prevista | Observações |
+| --- | --- | --- |
+| L01, L04, L11 e L03 | Cartões nativos, ícones e contexto | Gradiente decorativo para L01; vermelho e verde semânticos para atraso e pontualidade; L11 por resposta |
+| Avaliações negativas por atraso | Colunas nativas com eixo 0–100% e formatação condicional | Cinco faixas ordenadas, notas 1–2, pedidos classificáveis e respostas no tooltip |
+| Pontualidade e satisfação | Cartões nativos agrupados ou matriz | Comparação dos dois grupos, razão e diferença em p.p. derivadas das medidas aprovadas |
+| UFs prioritárias | Tabela/matriz nativa com barras de dados e colunas numéricas | Taxa, volume, elegíveis e participação comercial; triagem descritiva de 100 elegíveis |
+| Distribuição dos prazos | Colunas nativas por cinco faixas ordenadas | Contagens absolutas, última faixa aberta; mediana e P95 em texto ou cartão |
+| Tooltips | Tooltip nativo com campos ou página de tooltip | Distribuição de notas 1–5, cobertura, elegibilidade e dias de atraso |
+| Filtros e navegação | Segmentações de compra e UF, botões e bookmarks | Captura de dados desabilitada nos bookmarks de navegação; interações conforme cada contrato |
+
+Em recortes dinâmicos, a escala regional deve abranger todas as taxas exibidas. A distribuição por faixa de atraso exige o denominador de respostas válidas associadas às entregas classificáveis. A distribuição geral de avaliações mantém todos os status. A formatação condicional comunica grupos sem pressupor metas. Configurar **Editar interações** para impedir que seleções por categoria ou vendedor afetem os fatos de pedido e avaliação sem uma associação explícita aprovada. [Resultados, denominadores e limites](logistica_satisfacao.md)
+
 ## Navegação padrão das três telas
 
 1. Manter uma única camada de visuais analíticos em suas coordenadas fixas. Criar dois grupos no painel de seleção: menu compacto e menu expandido com a área de fechamento, que fica acima do conteúdo e abaixo dos botões do menu.
