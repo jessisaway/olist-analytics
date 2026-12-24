@@ -31,6 +31,14 @@ A conferência de nulos estritos com `ISBLANK` coincidiu com o SQL nas 91 coluna
 | Primeiro vendedor por identificador | 3 | 103.886 | 99.224 | 99.441 |
 | Status entregue no fato de pedidos | 112.650 | 103.886 | 99.224 | 96.478 |
 
+## Compatibilidade do piloto
+
+O piloto foi salvo em PBIP com definições PBIR e TMDL. O Desktop importou `dim_date` e `fct_order_items` dos Parquets reais e preservou a relação ativa de muitos para um, com filtro da dimensão para o fato. Após salvar e reabrir, o DAX pelo MCP retornou 1.827 datas, 112.650 itens, 1.366 itens para 24/11/2017, R$ 13.591.643,70 de preço e R$ 2.251.909,54 de frete.
+
+O tema Olist foi importado e aplicado. O canvas renderizou o ícone `nav-executiva.svg` sobre `fundo-kpi.svg`, com os dois arquivos idênticos aos recursos do handoff. Três pontos da captura registraram a transição de cor `#4E3BC8`, `#5B45D1` e `#674FDA`. A captura foi obtida no Power BI Desktop Bridge. [Documentação do Desktop Bridge](https://learn.microsoft.com/power-bi/developer/agentic/power-bi-desktop-bridge-overview)
+
+Com Inter 4.1 instalada no perfil Windows, o Desktop continuou usando uma fonte serifada nas três amostras da família Inter. Segoe UI renderizou como fonte sem serifa na amostra de controle. O resultado se aplica ao cenário testado no Desktop 2.161.851.0. [Configuração e reprodução](../docs/powerbi_setup.md#tema-e-recursos)
+
 ## Verificações complementares
 
-Passaram 20 testes Python, 19 grupos de testes JavaScript com API simulada do Figma e 13 verificações SQL. Os nove CSVs e os oito Parquets conservaram o SHA-256. As definições SQL e os 41 contratos analíticos foram preservados. A importação do tema foi confirmada pelo Desktop. A conferência visual de SVG, gradiente e Inter permanece registrada no [guia local](../docs/powerbi_setup.md#tema-e-recursos).
+Passaram 20 testes Python, 19 grupos de testes JavaScript com API simulada do Figma e 13 verificações SQL. Os nove CSVs e os oito Parquets conservaram o SHA-256. As definições SQL e os 41 contratos analíticos foram preservados.
