@@ -23,6 +23,24 @@ A tela tem canvas de 1440 × 810 px e segue as coordenadas em [Wireframes](wiref
 
 O gradiente, raios e sombras dependem da formatação dos visuais. A faixa de baixa cobertura pode ser reproduzida por uma série com cor condicional e nota explícita. As ausências devem manter valores em branco no visual. Barras de ranking têm escalas próprias a partir de zero, sem trilhos de fundo, e rótulos monetários exatos. A comparação de comprimentos é válida dentro de cada ranking.
 
+## Produtos e Clientes
+
+A tela segue as coordenadas em [Wireframes](wireframes.md), com o mesmo padrão de menu compacto e expansão por sobreposição.
+
+| Elemento | Implementação prevista | Regras de leitura |
+| --- | --- | --- |
+| P01, C05, P04, P06 | Cartões nativos com texto de contexto e fundo decorativo para P01 | Identidades, linhas de item, recorrência e valor por cliente, em suas respectivas unidades |
+| Categorias por itens | Barras horizontais nativas ordenadas por C05 e tooltip | Top 5 por quantidade, classificação por valor como informação contextual; respeitar grão item |
+| Seleção de métrica futura | Parâmetro de campos com medidas definidas pelos contratos | Alternativa nativa para C04, C05, P09 e P08; seleção única, ordem e unidade da métrica aplicada |
+| Recorrência | Barra 100% empilhada ou gráfico de composição, cartões de contagem e taxa | P02 e P03 complementares, P01 como denominador, P05 como contexto |
+| Concentração | Cartões de participação e barra 100% empilhada | Top 5, top 18 e demais grupos; considerar universo integral, Pareto combinado nativo em eventual detalhamento |
+| Perfil por frequência | Barras nativas por grupo de compras, contagens no tooltip ou rótulo auxiliar | Valor médio acumulado por cliente e número de identidades por grupo |
+| Filtros e navegação | Segmentações de compra e UF, botões e bookmarks de visibilidade | Mesmos estados e estratégias da Visão Executiva |
+
+A quantidade de itens é a métrica inicial. Os parâmetros de campos, se adotados posteriormente, exigem medidas explícitas e ordenação pelo indicador ativo. Filtros locais de categoria e vendedor atuam apenas nos indicadores de item compatíveis; configurar **Editar interações** para impedir que a seleção do ranking altere P01–P06, recorrência ou perfil sem regra analítica aprovada. A participação acumulada conserva o universo de comparação, mesmo quando somente alguns grupos aparecem.
+
+[Parâmetros de campos](https://learn.microsoft.com/pt-br/power-bi/create-reports/power-bi-field-parameters) · [Interações entre visuais](https://learn.microsoft.com/pt-br/power-bi/create-reports/service-reports-visual-interactions) · [Regras de filtros e resultados](produtos_clientes.md)
+
 ## Navegação padrão das três telas
 
 1. Manter uma única camada de visuais analíticos em suas coordenadas fixas. Criar dois grupos no painel de seleção: menu compacto e menu expandido com a área de fechamento, que fica acima do conteúdo e abaixo dos botões do menu.
@@ -33,6 +51,6 @@ O gradiente, raios e sombras dependem da formatação dos visuais. A faixa de ba
 
 A ação de bookmark altera visibilidade, sem alterar as coordenadas dos objetos. A estratégia reproduz o protótipo com um conjunto único de visuais por página. [Documentação oficial de bookmarks do Power BI](https://learn.microsoft.com/pt-br/power-bi/create-reports/desktop-bookmarks)
 
-O protótipo estático utiliza as cinco consultas aprovadas e não implementa medidas, filtros ou navegação funcional. As interações globais planejadas são compra e UF, com os universos definidos por indicador. As categorias e vendedores têm regras de compatibilidade próprias, e o comparativo fixo conserva a população e os períodos definidos. A implantação deve manter os valores de produtos separados de fretes e pagamentos.
+Os protótipos estáticos utilizam as consultas aprovadas; medidas, filtros e navegação funcional serão implementados no relatório. As interações globais planejadas são compra e UF, com os universos definidos por indicador. As categorias e vendedores têm regras de compatibilidade próprias, e o comparativo fixo conserva a população e os períodos definidos. A implantação deve manter os valores de produtos separados de fretes e pagamentos.
 
 [Compatibilidade com Power BI](powerbi_compatibility.md) · [Requisitos analíticos e matriz de filtros](../dashboard_requirements.md)

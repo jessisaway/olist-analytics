@@ -1,4 +1,4 @@
-"""Prepara uma cópia local do plugin com os agregados aprovados da Visão Executiva."""
+"""Prepara uma cópia local do plugin com os agregados aprovados dos dashboards."""
 
 import json
 import sys
@@ -18,6 +18,7 @@ CATEGORY_LABELS = {
     "cama mesa banho": "Cama, mesa e banho",
     "esporte lazer": "Esporte e lazer",
     "informatica acessorios": "Informática e acessórios",
+    "moveis decoracao": "Móveis e decoração",
 }
 
 
@@ -127,14 +128,90 @@ def build_snapshot(results):
     }
 
 
-def write_local_plugin(snapshot, output_dir=OUTPUT_DIR):
+def build_products_snapshot(results):
+    """Seleciona os resultados de produtos e clientes sem registros individuais."""
+    total, = records(results, "executive_totals")
+    summary, = (row for row in records(results, "customer_summary") if row["population"] == "entregues")
+    frequency = records(results, "customer_frequency")
+    categories = records(results, "category_performance")
+    months = records(results, "monthly_performance")
+    require(all(row["passed"] is True for row in records(results, "kpi_validation")),
+            "As verificações analíticas devem passar antes da exportação.")
+    require(summary["single_purchase"] + summary["recurring_customers"] == summary["unique_customers"]
+            and sum(row["customers"] for row in frequency) == summary["unique_customers"]
+            and sum(row["customers"] for row in frequency if row["orders_delivered"] >= 2)
+            == summary["recurring_customers"],
+            "A distribuição de compras não concilia com as identidades elegíveis.")
+    require(abs(summary["recurrence_rate"] -
+                summary["recurring_customers"] / summary["unique_customers"]) < 1e-12,
+            "A taxa de recorrência não corresponde à população aprovada.")
+    require(sum(cents(row["sold_value"]) or 0 for row in frequency) == cents(total["sold_value"])
+            and sum(row["items_sold"] for row in categories) == total["items_sold"]
+            and sum(cents(row["sold_value"]) or 0 for row in categories) == cents(total["sold_value"]),
+            "Os agregados de produtos e clientes não conciliam com os totais comerciais.")
+    ranked_items = sorted(categories, key=lambda row: row["item_rank"])
+    require(len(categories) >= 18 and [row["value_rank"] for row in categories] == list(range(1, len(categories) + 1))
+            and [row["item_rank"] for row in ranked_items] == list(range(1, len(categories) + 1)),
+            "Os rankings precisam preservar a classificação completa da consulta.")
+    top5 = categories[4]["cumulative_share"]
+    top18 = categories[17]["cumulative_share"]
+    require(0 < top5 <= top18 <= 1 and abs(categories[-1]["cumulative_share"] - 1) < 1e-12,
+            "A participação deve considerar todas as categorias do universo.")
+    profile = [row for row in frequency if row["orders_delivered"] in (1, 2, 3)]
+    require([row["orders_delivered"] for row in profile] == [1, 2, 3]
+            and profile[0]["customers"] == summary["single_purchase"],
+            "Os grupos de frequência de compra estão incompletos.")
+    watches, = (row for row in categories if row["category_label_pt"] == "relogios presentes")
+
+    def category_label(row):
+        label = row["category_label_pt"]
+        return CATEGORY_LABELS.get(label, label.capitalize())
+
+    return {
+        "schema": 1,
+        "period": {"start": months[0]["year_month_label"], "end": months[-1]["year_month_label"]},
+        "totals": {
+            "unique_customers": summary["unique_customers"],
+            "items_sold": total["items_sold"],
+            "single_purchase": summary["single_purchase"],
+            "recurring_customers": summary["recurring_customers"],
+            "recurrence_rate": summary["recurrence_rate"],
+            "single_share": 1 - summary["recurrence_rate"],
+            "purchase_frequency": summary["purchase_frequency"],
+            "value_per_customer_cents": cents(summary["value_per_customer"]),
+        },
+        "categories": [{
+            "label": category_label(row),
+            "items_sold": row["items_sold"],
+            "orders_with_category": row["orders_with_category"],
+            "item_rank": row["item_rank"],
+            "value_rank": row["value_rank"],
+        } for row in ranked_items[:5]],
+        "watches": {"label": category_label(watches), "item_rank": watches["item_rank"],
+                    "value_rank": watches["value_rank"]},
+        "concentration": {
+            "groups": len(categories),
+            "top5_share": top5,
+            "top18_share": top18,
+            # Diferenças entre os acumulados da consulta, com denominador integral.
+            "middle_share": top18 - top5,
+            "remaining_share": 1 - top18,
+        },
+        "profile": [{"orders": row["orders_delivered"], "customers": row["customers"],
+                     "value_per_customer_cents": cents(row["value_per_customer"])} for row in profile],
+    }
+
+
+def write_local_plugin(snapshot, output_dir=OUTPUT_DIR, products_snapshot=None):
     """Empacota os mesmos comandos com a fotografia agregada, fora do Git."""
     manifest = json.loads((PLUGIN_DIR / "manifest.json").read_text(encoding="utf-8"))
     base = (PLUGIN_DIR / "code.js").read_text(encoding="utf-8")
     executive = (PLUGIN_DIR / "executive.js").read_text(encoding="utf-8")
+    products = (PLUGIN_DIR / "products_clients.js").read_text(encoding="utf-8")
     data = json.dumps(snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+    product_data = json.dumps(products_snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     source = '"use strict";\n// Agregados gerados localmente. Não versionar.\nconst EXECUTIVE_SNAPSHOT = '
-    source += data + ";\n\n" + executive + "\n\n" + base
+    source += data + ";\nconst PRODUCTS_SNAPSHOT = " + product_data + ";\n\n" + executive + "\n\n" + products + "\n\n" + base
     output_dir.mkdir(parents=True, exist_ok=True)
     for filename, content in (("code.js", source),
                               ("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")):
@@ -146,10 +223,14 @@ def write_local_plugin(snapshot, output_dir=OUTPUT_DIR):
 
 
 def main():
-    snapshot = build_snapshot(run_analytics())
-    manifest = write_local_plugin(snapshot)
+    results = run_analytics()
+    snapshot = build_snapshot(results)
+    products = build_products_snapshot(results)
+    manifest = write_local_plugin(snapshot, products_snapshot=products)
     print(f"Fotografia verificada: {len(snapshot['months'])} meses, "
           f"{len(snapshot['categories'])} categorias e {len(snapshot['states'])} UFs.")
+    print(f"Produtos e clientes: {products['totals']['unique_customers']} identidades, "
+          f"{products['concentration']['groups']} grupos de categoria e {len(products['profile'])} grupos de compra exibidos.")
     print(f"Importe no Figma Desktop: {manifest}")
 
 

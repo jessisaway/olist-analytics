@@ -24,6 +24,10 @@
     {
       "name": "03 · Gerar ou atualizar Visão Executiva",
       "command": "executive"
+    },
+    {
+      "name": "04 · Gerar ou atualizar Produtos e Clientes",
+      "command": "products"
     }
   ]
 }
