@@ -23,22 +23,22 @@
   "textClasses": {
     "callout": {
       "fontSize": 24,
-      "fontFace": "Inter",
+      "fontFace": "Segoe UI",
       "color": "#201D2B"
     },
     "title": {
       "fontSize": 13.5,
-      "fontFace": "Inter",
+      "fontFace": "Segoe UI",
       "color": "#201D2B"
     },
     "header": {
       "fontSize": 10,
-      "fontFace": "Inter",
+      "fontFace": "Segoe UI",
       "color": "#201D2B"
     },
     "label": {
       "fontSize": 9.75,
-      "fontFace": "Inter",
+      "fontFace": "Segoe UI",
       "color": "#6B677C"
     }
   },
