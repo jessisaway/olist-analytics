@@ -51,3 +51,25 @@ A segunda tela utiliza o mesmo canvas de 1440 × 810 px, a mesma origem de conte
 | Área de fechamento no menu aberto | 232 | 0 | 1208 | 810 |
 
 A seção própria **Produtos e Clientes** contém o wireframe, os estados compacto e expandido e o exemplo de tooltip, com um único master de conteúdo no estado compacto. O estado expandido utiliza uma instância desse master, com a área de fechamento e o menu acima. [Resultados e critérios](produtos_clientes.md)
+
+## Logística e Satisfação
+
+| Bloco | x | y | Largura | Altura |
+| --- | ---: | ---: | ---: | ---: |
+| Sidebar compacta / expandida | 0 | 0 | 72 / 232 | 810 |
+| Título e subtítulo | 96 | 24 | 1320 | 60 |
+| Período | 96 | 92 | 278 | 40 |
+| UF do cadastro | 390 | 92 | 180 | 40 |
+| Abrir filtros | 586 | 92 | 128 | 40 |
+| Limpar filtros | 730 | 92 | 120 | 40 |
+| KPI L01 | 96 | 148 | 318 | 128 |
+| KPI L04 | 430 | 148 | 318 | 128 |
+| KPI L11 | 764 | 148 | 318 | 128 |
+| KPI L03 | 1098 | 148 | 318 | 128 |
+| Avaliações negativas por faixa de atraso | 96 | 292 | 875 | 248 |
+| Pontualidade e satisfação | 987 | 292 | 429 | 248 |
+| UFs prioritárias | 96 | 556 | 652 | 230 |
+| Distribuição dos prazos | 764 | 556 | 652 | 230 |
+| Área de fechamento no menu aberto | 232 | 0 | 1208 | 810 |
+
+A seção contém os três frames desktop e uma área de exemplos de tooltips de 440 × 552 px, fora do canvas. O master compacto e a instância expandida mantêm as coordenadas e o espaçamento de 16 px. Os exemplos detalham a população por faixa de atraso, as avaliações gerais e a elegibilidade logística. [Resultados e critérios](logistica_satisfacao.md)

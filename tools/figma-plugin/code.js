@@ -1530,15 +1530,17 @@ async function runPlugin(api) {
     const ctx = createContext(api);
     try {
         const command = api.command || "test";
-        if (!["test", "design", "executive", "products"].includes(command)) throw new Error("Comando do plugin desconhecido.");
+        if (!["test", "design", "executive", "products", "logistics"].includes(command)) throw new Error("Comando do plugin desconhecido.");
         const plan = await preflight(ctx);
         let page;
         let section;
-        if (command === "executive" || command === "products") {
-            if (typeof runExecutive !== "function" || (command === "products" && typeof runProductsClients !== "function")) {
+        if (["executive", "products", "logistics"].includes(command)) {
+            if (typeof runExecutive !== "function" || (command === "products" && typeof runProductsClients !== "function")
+                || (command === "logistics" && typeof runLogisticsSatisfaction !== "function")) {
                 throw new Error("Execute tools/figma-plugin/prepare_executive_data.py e importe o manifesto local gerado.");
             }
-            const data = command === "executive" ? executiveSnapshot() : productsSnapshot();
+            const data = command === "executive" ? executiveSnapshot()
+                : command === "products" ? productsSnapshot() : logisticsSnapshot();
             if (plan.assignment.size !== PAGE_NAMES.length) {
                 throw new Error("Gere o design system nas três páginas aprovadas antes de criar a tela.");
             }
@@ -1549,7 +1551,8 @@ async function runPlugin(api) {
                 section = await runExecutive(ctx, page, data);
             } else {
                 await api.setCurrentPageAsync(page);
-                section = await runProductsClients(ctx, page, data);
+                section = command === "products" ? await runProductsClients(ctx, page, data)
+                    : await runLogisticsSatisfaction(ctx, page, data);
             }
         } else {
             page = await preparePages(ctx, plan);
@@ -1560,7 +1563,7 @@ async function runPlugin(api) {
         page.selection = [section];
         api.viewport.scrollAndZoomIntoView([section]);
         const result = { ok: true, created: ctx.created.length, reused: ctx.reused, updated: ctx.updated, warnings: ctx.warnings };
-        const title = command === "products" ? "Produtos e Clientes" : command === "executive" ? "Visão Executiva"
+        const title = command === "logistics" ? "Logística e Satisfação" : command === "products" ? "Produtos e Clientes" : command === "executive" ? "Visão Executiva"
             : command === "test" ? "Validação nativa" : "Design System";
         const message = title + ": " + result.created + " objetos criados, " + result.reused + " reutilizados, " +
             result.updated + " recursos atualizados." + (result.warnings.length ? " Avisos: " + result.warnings.join(" | ") : "");

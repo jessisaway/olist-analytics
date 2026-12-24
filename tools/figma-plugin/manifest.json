@@ -28,6 +28,10 @@
     {
       "name": "04 · Gerar ou atualizar Produtos e Clientes",
       "command": "products"
+    },
+    {
+      "name": "05 · Gerar ou atualizar Logística e Satisfação",
+      "command": "logistics"
     }
   ]
 }

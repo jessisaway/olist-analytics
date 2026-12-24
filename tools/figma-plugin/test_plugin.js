@@ -687,6 +687,151 @@ async function runProductsTests(code, sourceCode) {
     return results;
 }
 
+
+async function runLogisticsTests(code, sourceCode) {
+    const {runPlugin, getMeta, setMeta, logisticsSnapshot, logisticsBindings, snapshot, readExecutiveBinding, PALETTE, contrast} =
+        new Function("console", code + "\nreturn {runPlugin,getMeta,setMeta,logisticsSnapshot,logisticsBindings,snapshot,readExecutiveBinding,PALETTE,contrast};")({log() {}, error() {}});
+    const data = logisticsSnapshot();
+    const specs = logisticsBindings(data);
+    const api = createMock();
+    api.command = "logistics";
+    const source = new Function("console", sourceCode + "\nreturn runPlugin;")({log() {}, error() {}});
+    assert(!(await source(api)).ok && api.root.children.length === 1, "Comando 05 sem fotografia");
+    for (const command of ["design", "executive", "products"]) {
+        api.command = command;
+        assert((await runPlugin(api)).ok, "Preparação: " + command);
+    }
+    const managed = key => api.root.findOne(n => getMeta(n) === key && n.type !== "INSTANCE");
+    const signature = parent => JSON.stringify([parent, ...parent.findAll(() => true)].map(n => [
+        n.id, n.type, n.name, n.x, n.y, n.width, n.height, n.characters, n.visible,
+        n.fillStyleId, n.strokeStyleId, n.textStyleId, n.mainComponent?.id, n.meta,
+    ]));
+    const earlier = [api.root.children[1], managed("section/executive-wireframe"),
+        managed("section/executive-design"), managed("section/products-clients")];
+    const signatures = earlier.map(signature);
+    const manual = api.createRectangle();
+    manual.name = "Conteúdo manual";
+    api.root.children[2].appendChild(manual);
+    api.command = "logistics";
+    let result = await runPlugin(api);
+    assert(result.ok, "Logística e Satisfação: " + result.error);
+    const section = managed("section/logistics-satisfaction");
+    const wire = managed("logistics/wireframe");
+    const compact = managed("logistics/compact");
+    const expanded = managed("logistics/expanded");
+    const content = managed("logistics/content");
+    const tooltip = managed("logistics/tooltip-example");
+    assert(api.root.children.length === 3 && api.root.children[2].children.includes(manual)
+        && earlier.every((node, i) => signature(node) === signatures[i]), "Biblioteca e duas telas preservadas");
+    assert(section.y >= Math.max(...earlier.slice(1).map(node => node.y + node.height)), "Seção própria");
+    for (const node of [wire, compact, expanded]) assert(node.width === 1440 && node.height === 810, "Frame desktop");
+    assert(compact.children[0].mainComponent === managed("nav/sidebar/2-true")
+        && compact.children[1] === content && content.width === 1320 && content.x === 96
+        && expanded.children[0].mainComponent === content && expanded.children[0].x === 96
+        && expanded.children[1] === managed("logistics/overlay")
+        && expanded.children[1].x === 232 && expanded.children[1].width === 1208
+        && expanded.children.at(-1).mainComponent === managed("nav/sidebar/2-false"), "Navegação e conteúdo compartilhado");
+    const bound = new Map();
+    for (const root of [content, tooltip]) for (const node of root.findAll(n => Boolean(getMeta(n, "exec_binding")))) {
+        const key = getMeta(node, "exec_binding");
+        assert(!bound.has(key), "Campo agregado único");
+        bound.set(key, node);
+    }
+    assert(bound.size === specs.size && [...specs].every(([key,spec]) =>
+        getMeta(bound.get(key), "exec_applied") === snapshot(readExecutiveBinding(bound.get(key), spec))), "Fotografia vinculada");
+    const slot = key => readExecutiveBinding(bound.get("logistics/kpi/" + key), specs.get("logistics/kpi/" + key)).values.Valor;
+    const label = key => bound.get("logistics/" + key).characters;
+    const style = key => {
+        const resource = api.allResources().find(r => getMeta(r) === "style/paint/" + key);
+        assert(resource, "Token local " + key);
+        return resource.id;
+    };
+    assert(slot("delivery") === "12,50 dias" && slot("late") === "6,77%"
+        && slot("score") === "4,09" && slot("punctual") === "93,23%", "Quatro KPIs reais");
+    for (const [key, variant] of [["delivery", "principal"], ["late", "percentual"], ["score", "avaliacao"], ["punctual", "percentual"]]) {
+        const kpi = bound.get("logistics/kpi/" + key);
+        assert(kpi.mainComponent === managed("kpi/cards/" + variant) && kpi.width === 318 && kpi.height === 128, "KPI nativo " + key);
+    }
+    for (const [key, token, icon] of [["late", "error", "alert"], ["punctual", "success", "check"]]) {
+        const kpi = bound.get("logistics/kpi/" + key);
+        const badge = kpi.findOne(n => n.name === "Fundo do ícone");
+        assert(badge.children[0].mainComponent === managed("icons/" + icon)
+            && badge.fillStyleId === style(token + "Subtle")
+            && kpi.findOne(n => n.name === "Valor").fillStyleId === style(token), "Semântica nos KPIs");
+    }
+    assert(data.bands.length === 5 && [0,1,2,3,4].map(i => label("band/" + i + "/value")).join("|")
+        === "9,27%|32,17%|67,65%|80,03%|78,29%"
+        && bound.get("logistics/band/3/bar").height > bound.get("logistics/band/4/bar").height, "Faixas exclusivas e proporções reais");
+    for (let i = 0; i < 5; i++) {
+        assert(bound.get("logistics/band/" + i + "/bar").fillStyleId === style(i === 0 ? "success" : "error"), "Semântica das faixas");
+        assert(bound.get("logistics/rating/" + i + "/bar").fillStyleId === style(i < 2 ? "error" : i === 2 ? "warning" : "success"), "Semântica das notas");
+    }
+    assert(label("comparison/ratio") === "6,73×" && label("comparison/difference") === "+53,14 p.p."
+        && label("comparison/late/reviews") === "6.409 respostas"
+        && label("state/rj").includes("22,88% dos atrasos e 13,31%")
+        && label("state/3/late") === "1.820" && label("state/0/eligible") === "397", "Associação e recortes regionais");
+    assert([0,1,2,3,4].map(i => label("distribution/" + i + "/value")).join("|")
+        === "30.677|37.975|16.168|6.898|4.729" && label("rating/4/value") === "57.328", "Distribuições reais");
+    for (const token of ["success", "error", "warning"]) {
+        assert(contrast(PALETTE[token], PALETTE.surface) >= 4.5
+            && contrast(PALETTE[token], PALETTE[token + "Subtle"]) >= 4.5, "Contraste semântico " + token);
+    }
+    const bounds = n => {
+        const style = api.allResources().find(item => item.id === n.textStyleId);
+        const size = style?.fontSize ?? n.fontSize ?? 12;
+        const line = style?.lineHeight?.value ?? n.lineHeight?.value ?? 18;
+        const height = n.type === "TEXT" ? n.characters.split("\n").reduce((sum, str) =>
+            sum + Math.max(1, Math.ceil(str.length * size * .54 / n.width)), 0) * line : n.height;
+        return {x:n.x, y:n.y, w:n.width, h:height};
+    };
+    const intersects = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+    function checkBounds(parent) {
+        for (const node of parent.children.filter(n => n.visible)) {
+            const b = bounds(node);
+            assert(b.x >= -.01 && b.y >= -.01 && b.x+b.w <= parent.width+.01 && b.y+b.h <= parent.height+.01,
+                "Camada fora dos limites: " + parent.name + " / " + node.name + " " + JSON.stringify(b));
+        }
+    }
+    function checkOverlap(nodes) {
+        for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++) {
+            assert(!intersects(bounds(nodes[i]), bounds(nodes[j])), "Sobreposição: " + nodes[i].name + " / " + nodes[j].name);
+        }
+    }
+    for (const node of [wire,compact,expanded,content,tooltip]) checkBounds(node);
+    checkOverlap(content.children);
+    checkOverlap(compact.children);
+    checkOverlap(tooltip.children);
+    for (const card of [...content.children, ...tooltip.children].filter(n => n.type === "FRAME")) {
+        checkBounds(card);
+        checkOverlap(card.children.filter(n => n.type === "TEXT" && n.visible));
+    }
+    const count = api.root.findAll(() => true).length;
+    content.name = "Ajuste manual no master logístico";
+    result = await runPlugin(api);
+    assert(result.ok && result.created === 0 && result.updated === 0 && api.root.findAll(() => true).length === count
+        && content.name === "Ajuste manual no master logístico" && managed("logistics/content") === content, "Reexecução");
+    const before = signature(section);
+    for (const command of ["design", "executive", "products"]) {
+        api.command = command;
+        assert((await runPlugin(api)).ok && signature(section) === before, "Comando anterior preserva logística: " + command);
+    }
+    api.command = "logistics";
+    const card = bound.get("logistics/kpi/delivery");
+    const value = card.findOne(n => n.name === "Valor");
+    value.characters = "12,50 d";
+    setMeta(card, "exec_applied", snapshot(readExecutiveBinding(card, specs.get("logistics/kpi/delivery"))));
+    setMeta(content, "exec_snapshot", "formatação anterior");
+    result = await runPlugin(api);
+    assert(result.ok && result.created === 0 && result.updated === 1 && value.characters === "12,50 dias", "Atualização conservadora");
+    value.characters = "Anotação manual";
+    setMeta(content, "exec_snapshot", "fotografia anterior");
+    const preserved = signature(section);
+    result = await runPlugin(api);
+    assert(!result.ok && result.error.includes("Campo agregado alterado manualmente") && signature(section) === preserved, "Conflito preservado");
+    return ["Logística e Satisfação: quatro KPIs, faixas exclusivas, recortes, distribuições e contrastes",
+        "Layout e tooltips estimados, preservação das outras telas e atualização sem duplicação"];
+}
+
 if (typeof module !== "undefined" && typeof require !== "undefined" && require.main === module) {
     const fs = require("node:fs");
     const path = require("node:path");
@@ -698,7 +843,8 @@ if (typeof module !== "undefined" && typeof require !== "undefined" && require.m
             const bundle = fs.readFileSync(bundled, "utf8");
             const executive = await runExecutiveTests(bundle, source);
             const products = await runProductsTests(bundle, source);
-            for (const title of [...results, ...executive, ...products]) console.log("OK · " + title);
+            const logistics = await runLogisticsTests(bundle, source);
+            for (const title of [...results, ...executive, ...products, ...logistics]) console.log("OK · " + title);
         })
         .catch(error => { console.error(error); process.exitCode = 1; });
 }

@@ -202,16 +202,101 @@ def build_products_snapshot(results):
     }
 
 
-def write_local_plugin(snapshot, output_dir=OUTPUT_DIR, products_snapshot=None):
+def build_logistics_snapshot(results):
+    """Reúne somente agregados reconciliados de logística e avaliações."""
+    delivery, = records(results, "delivery_summary")
+    satisfaction, = records(results, "satisfaction_summary")
+    total, = records(results, "executive_totals")
+    months = records(results, "monthly_performance")
+    require(all(row["passed"] is True for row in records(results, "kpi_validation")),
+            "As verificações analíticas devem passar antes da exportação.")
+    eligible = delivery["eligible_orders"]
+    on_time = delivery["early"] + delivery["on_estimated_day"]
+    late = delivery["late"]
+    require(eligible + delivery["missing_dates"] + delivery["inconsistent_dates"]
+            == delivery["delivered_orders"] == total["orders_delivered"]
+            and on_time + late == eligible
+            and abs(delivery["on_time_rate"] - on_time / eligible) < 1e-12
+            and abs(delivery["late_rate"] - late / eligible) < 1e-12,
+            "A classificação de entregas não concilia.")
+    bands = {row["delay_band"]: row for row in records(results, "satisfaction_by_delay")}
+    keys = ("no_prazo_ou_antes", "1_a_3_dias", "4_a_7_dias", "8_a_14_dias", "15_ou_mais_dias")
+    require(set(bands) == set(keys) | {"todos_atrasados"}, "Faixas de atraso inesperadas.")
+    ordered = [bands[key] for key in keys]
+    overdue = bands["todos_atrasados"]
+    punctual = ordered[0]
+    require(punctual["eligible_orders"] == on_time
+            and sum(row["eligible_orders"] for row in ordered[1:]) == overdue["eligible_orders"] == late
+            and sum(row["reviews"] for row in ordered[1:]) == overdue["reviews"],
+            "As faixas exclusivas não conciliam com a pontualidade.")
+    ratings = sorted(records(results, "review_distribution"), key=lambda row: row["review_score"])
+    require([row["review_score"] for row in ratings] == [1, 2, 3, 4, 5]
+            and sum(row["reviews"] for row in ratings) == satisfaction["reviews"]
+            and abs(sum(row["share"] for row in ratings[:2]) - satisfaction["negative_rate"]) < 1e-12
+            and abs(sum(row["review_score"] * row["share"] for row in ratings) - satisfaction["avg_score"]) < 1e-12
+            and abs(satisfaction["reviewed_orders"] / satisfaction["orders"] - satisfaction["review_coverage"]) < 1e-12,
+            "A distribuição de avaliações não concilia.")
+    distribution = records(results, "delivery_distribution")
+    ranges = [(0, 7), (8, 14), (15, 21), (22, 29), (30, None)]
+    grouped = [{"start": start, "end": end,
+                "orders": sum(row["orders"] for row in distribution
+                              if row["delivery_days"] >= start and (end is None or row["delivery_days"] <= end))}
+               for start, end in ranges]
+    require(sum(row["orders"] for row in grouped) == sum(row["orders"] for row in distribution) == eligible,
+            "A distribuição de prazos não concilia com as entregas classificáveis.")
+    operations = {row["customer_state"]: row for row in records(results, "operations_by_state")}
+    commercial = {row["customer_state"]: row for row in records(results, "state_performance")}
+    require(sum(row["eligible_orders"] for row in operations.values()) == eligible
+            and sum(row["late_orders"] for row in operations.values()) == late
+            and sum(cents(row["sold_value"]) or 0 for row in commercial.values()) == cents(total["sold_value"]),
+            "Os recortes regionais não conciliam.")
+    states = []
+    for uf in ("AL", "MA", "RJ", "SP"):
+        row = operations[uf]
+        require(row["sufficient_sample"] and row["eligible_orders"] >= 100
+                and abs(row["late_orders"] / row["eligible_orders"] - row["late_rate"]) < 1e-12,
+                f"Recorte regional incompatível: {uf}.")
+        states.append({"uf": uf, "eligible": row["eligible_orders"], "late": row["late_orders"],
+                       "rate": row["late_rate"],
+                       "value_share": float(Decimal(commercial[uf]["sold_value"]) / Decimal(total["sold_value"]))})
+
+    def delay_row(row):
+        return {"key": row["delay_band"], "eligible": row["eligible_orders"], "reviews": row["reviews"],
+                "negative_rate": row["negative_rate"], "avg_score": row["avg_score"]}
+
+    return {
+        "schema": 1,
+        "period": {"start": months[0]["year_month_label"], "end": months[-1]["year_month_label"]},
+        "delivery": {**{key: delivery[key] for key in (
+            "delivered_orders", "eligible_orders", "missing_dates", "inconsistent_dates", "early",
+            "on_estimated_day", "late", "on_time_rate", "late_rate", "avg_delivery_days", "median_delivery_days",
+            "p95_delivery_days", "avg_late_days", "median_late_days")}, "on_time": on_time},
+        "satisfaction": {key: satisfaction[key] for key in (
+            "reviews", "reviewed_orders", "review_coverage", "avg_score", "negative_rate")},
+        "bands": [delay_row(row) for row in ordered],
+        "comparison": {"late": delay_row(overdue),
+                       "ratio": overdue["negative_rate"] / punctual["negative_rate"],
+                       "difference": overdue["negative_rate"] - punctual["negative_rate"]},
+        "states": states,
+        "regional": {"rj_late_share": operations["RJ"]["late_orders"] / late,
+                     "rj_value_share": next(row["value_share"] for row in states if row["uf"] == "RJ")},
+        "distribution": grouped,
+        "ratings": ratings,
+    }
+
+
+def write_local_plugin(snapshot, output_dir=OUTPUT_DIR, products_snapshot=None, logistics_snapshot=None):
     """Empacota os mesmos comandos com a fotografia agregada, fora do Git."""
     manifest = json.loads((PLUGIN_DIR / "manifest.json").read_text(encoding="utf-8"))
     base = (PLUGIN_DIR / "code.js").read_text(encoding="utf-8")
     executive = (PLUGIN_DIR / "executive.js").read_text(encoding="utf-8")
     products = (PLUGIN_DIR / "products_clients.js").read_text(encoding="utf-8")
+    logistics = (PLUGIN_DIR / "logistics_satisfaction.js").read_text(encoding="utf-8")
+    logistics_data = json.dumps(logistics_snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     data = json.dumps(snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     product_data = json.dumps(products_snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     source = '"use strict";\n// Agregados gerados localmente. Não versionar.\nconst EXECUTIVE_SNAPSHOT = '
-    source += data + ";\nconst PRODUCTS_SNAPSHOT = " + product_data + ";\n\n" + executive + "\n\n" + products + "\n\n" + base
+    source += data + ";\nconst PRODUCTS_SNAPSHOT = " + product_data + ";\nconst LOGISTICS_SNAPSHOT = " + logistics_data + ";\n\n" + executive + "\n\n" + products + "\n\n" + logistics + "\n\n" + base
     output_dir.mkdir(parents=True, exist_ok=True)
     for filename, content in (("code.js", source),
                               ("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")):
@@ -226,11 +311,14 @@ def main():
     results = run_analytics()
     snapshot = build_snapshot(results)
     products = build_products_snapshot(results)
-    manifest = write_local_plugin(snapshot, products_snapshot=products)
+    logistics = build_logistics_snapshot(results)
+    manifest = write_local_plugin(snapshot, products_snapshot=products, logistics_snapshot=logistics)
     print(f"Fotografia verificada: {len(snapshot['months'])} meses, "
           f"{len(snapshot['categories'])} categorias e {len(snapshot['states'])} UFs.")
     print(f"Produtos e clientes: {products['totals']['unique_customers']} identidades, "
           f"{products['concentration']['groups']} grupos de categoria e {len(products['profile'])} grupos de compra exibidos.")
+    print(f"Logística e satisfação: {logistics['delivery']['eligible_orders']} entregas classificáveis, "
+          f"{logistics['satisfaction']['reviews']} respostas válidas.")
     print(f"Importe no Figma Desktop: {manifest}")
 
 
