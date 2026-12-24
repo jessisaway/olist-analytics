@@ -32,6 +32,10 @@
     {
       "name": "05 · Gerar ou atualizar Logística e Satisfação",
       "command": "logistics"
+    },
+    {
+      "name": "06 · Configurar protótipo navegável",
+      "command": "prototype"
     }
   ]
 }

@@ -1530,7 +1530,7 @@ async function runPlugin(api) {
     const ctx = createContext(api);
     try {
         const command = api.command || "test";
-        if (!["test", "design", "executive", "products", "logistics"].includes(command)) throw new Error("Comando do plugin desconhecido.");
+        if (!["test", "design", "executive", "products", "logistics", "prototype"].includes(command)) throw new Error("Comando do plugin desconhecido.");
         const plan = await preflight(ctx);
         let page;
         let section;
@@ -1554,6 +1554,12 @@ async function runPlugin(api) {
                 section = command === "products" ? await runProductsClients(ctx, page, data)
                     : await runLogisticsSatisfaction(ctx, page, data);
             }
+        } else if (command === "prototype") {
+            if (typeof runPrototype !== "function") throw new Error("Prepare e importe o manifesto local atualizado.");
+            if (plan.assignment.size !== PAGE_NAMES.length) throw new Error("Gere as três telas aprovadas antes de configurar o protótipo.");
+            page = plan.assignment.get(PAGE_NAMES[2]);
+            await api.setCurrentPageAsync(page);
+            section = await runPrototype(ctx, page);
         } else {
             page = await preparePages(ctx, plan);
             const testOnly = command === "test";
@@ -1563,7 +1569,7 @@ async function runPlugin(api) {
         page.selection = [section];
         api.viewport.scrollAndZoomIntoView([section]);
         const result = { ok: true, created: ctx.created.length, reused: ctx.reused, updated: ctx.updated, warnings: ctx.warnings };
-        const title = command === "logistics" ? "Logística e Satisfação" : command === "products" ? "Produtos e Clientes" : command === "executive" ? "Visão Executiva"
+        const title = command === "prototype" ? "Protótipo navegável" : command === "logistics" ? "Logística e Satisfação" : command === "products" ? "Produtos e Clientes" : command === "executive" ? "Visão Executiva"
             : command === "test" ? "Validação nativa" : "Design System";
         const message = title + ": " + result.created + " objetos criados, " + result.reused + " reutilizados, " +
             result.updated + " recursos atualizados." + (result.warnings.length ? " Avisos: " + result.warnings.join(" | ") : "");
