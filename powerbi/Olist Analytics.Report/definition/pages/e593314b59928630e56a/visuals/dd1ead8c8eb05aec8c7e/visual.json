@@ -321,6 +321,90 @@
               },
               "queryRef": "fct_orders.Efeito ticket no valor vendido",
               "nativeQueryRef": "Efeito ticket no valor vendido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Valor vendido · base"
+                }
+              },
+              "queryRef": "fct_orders.Valor vendido · base",
+              "nativeQueryRef": "Valor vendido · base"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Valor vendido · atual"
+                }
+              },
+              "queryRef": "fct_orders.Valor vendido · atual",
+              "nativeQueryRef": "Valor vendido · atual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Pedidos com preço · base"
+                }
+              },
+              "queryRef": "fct_orders.Pedidos com preço · base",
+              "nativeQueryRef": "Pedidos com preço · base"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Pedidos com preço · atual"
+                }
+              },
+              "queryRef": "fct_orders.Pedidos com preço · atual",
+              "nativeQueryRef": "Pedidos com preço · atual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Ticket médio · base"
+                }
+              },
+              "queryRef": "fct_orders.Ticket médio · base",
+              "nativeQueryRef": "Ticket médio · base"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Ticket médio · atual"
+                }
+              },
+              "queryRef": "fct_orders.Ticket médio · atual",
+              "nativeQueryRef": "Ticket médio · atual"
             }
           ]
         }

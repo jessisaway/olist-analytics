@@ -1,0 +1,395 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "name": "3527b42bf987df3912cf",
+  "displayName": "Controles fechados",
+  "options": {
+    "targetVisualNames": [
+      "13b84707daf35022fa40",
+      "375e201ae3e75e887783",
+      "38fb40881f7bfa9c0426",
+      "52d61f6fa1a04b9a0b3b",
+      "86f016451f88cf87ce8e",
+      "947e8c3dcc0033dcfbe6",
+      "a202fa95ce1949948c9e",
+      "c0a6f8b7c95c9ca47ebc",
+      "dd4d75ef3e66cbb1ad69",
+      "e4e19a0922f7281ba8b4",
+      "e7fe872b765499c794f2",
+      "ea29fa739cd3575b3359",
+      "f322f3b35f98c7884f15",
+      "f6727935ecfb1338bab9",
+      "ffd80997c422ffc63215",
+      "002231cdee62c8f57b93",
+      "0654ed6b6ee1553ea898",
+      "161067be98cc850deb22",
+      "18118a5c89f1fee04502",
+      "292ae2bf91abbbf507e0",
+      "2d6efa2698023391f5e6",
+      "3cc3b4451114bde50b68",
+      "3e29a2736d73c77aded6",
+      "5262f82e77798c04d024",
+      "5e7594ab231d6f31c130",
+      "65e0f193695e900b3884",
+      "6ae09cace769c88b54ad",
+      "710c2e00ebf58e43e1e9",
+      "77927278ad3899f46dc0",
+      "79320c0b789ad8f09f65",
+      "7aaf8a6fb50c47753187",
+      "864f3dd695999f3c2992",
+      "8c9f20e8f0f0ddeccc4d",
+      "9755d6e87ad93177238f",
+      "97c1e246bed4930ae438",
+      "9c25f2f7fe3820bb8420",
+      "a0581f772d0548875038",
+      "a3cb2699b5e312d4bd06",
+      "a4bc2a9f4d56b5387bc7",
+      "a51e5a3d8a45059e4518",
+      "a8b762dc75720a7c4178",
+      "b08ec1f26d69a77ea1b6",
+      "b307c75a4798f2c2300e",
+      "bc9cbda404a969eff928",
+      "beaaa89621350de59e3c",
+      "c23ba6f9af3028a10612",
+      "c6aeba4e6a35b4af2b1b",
+      "d435b03a57d585b8c4bb",
+      "d46caa3ccecb6fef6711",
+      "e87b651e5f0f6065b7f0",
+      "e9e991f529c72167ecd9",
+      "ebd200c5cb8e928557c9",
+      "f59fb7fbc1b3804740bb",
+      "fcb00b777f38f3011318"
+    ],
+    "suppressData": true,
+    "suppressDisplay": false,
+    "suppressActiveSection": true,
+    "applyOnlyToTargetVisuals": false
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "a989625054806ffc988c",
+    "sections": {
+      "a989625054806ffc988c": {
+        "visualContainers": {
+          "13b84707daf35022fa40": {
+            "singleVisual": {}
+          },
+          "375e201ae3e75e887783": {
+            "singleVisual": {}
+          },
+          "38fb40881f7bfa9c0426": {
+            "singleVisual": {}
+          },
+          "52d61f6fa1a04b9a0b3b": {
+            "singleVisual": {}
+          },
+          "86f016451f88cf87ce8e": {
+            "singleVisual": {}
+          },
+          "947e8c3dcc0033dcfbe6": {
+            "singleVisual": {}
+          },
+          "a202fa95ce1949948c9e": {
+            "singleVisual": {}
+          },
+          "c0a6f8b7c95c9ca47ebc": {
+            "singleVisual": {}
+          },
+          "dd4d75ef3e66cbb1ad69": {
+            "singleVisual": {}
+          },
+          "e4e19a0922f7281ba8b4": {
+            "singleVisual": {}
+          },
+          "e7fe872b765499c794f2": {
+            "singleVisual": {}
+          },
+          "ea29fa739cd3575b3359": {
+            "singleVisual": {}
+          },
+          "f322f3b35f98c7884f15": {
+            "singleVisual": {}
+          },
+          "f6727935ecfb1338bab9": {
+            "singleVisual": {}
+          },
+          "ffd80997c422ffc63215": {
+            "singleVisual": {}
+          },
+          "002231cdee62c8f57b93": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "0654ed6b6ee1553ea898": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "161067be98cc850deb22": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "18118a5c89f1fee04502": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "292ae2bf91abbbf507e0": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "2d6efa2698023391f5e6": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "3cc3b4451114bde50b68": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "3e29a2736d73c77aded6": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5262f82e77798c04d024": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5e7594ab231d6f31c130": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "65e0f193695e900b3884": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "6ae09cace769c88b54ad": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "710c2e00ebf58e43e1e9": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "77927278ad3899f46dc0": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "79320c0b789ad8f09f65": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "7aaf8a6fb50c47753187": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "864f3dd695999f3c2992": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "8c9f20e8f0f0ddeccc4d": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "9755d6e87ad93177238f": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "97c1e246bed4930ae438": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "9c25f2f7fe3820bb8420": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a0581f772d0548875038": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a3cb2699b5e312d4bd06": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a4bc2a9f4d56b5387bc7": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a51e5a3d8a45059e4518": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "a8b762dc75720a7c4178": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "b08ec1f26d69a77ea1b6": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "b307c75a4798f2c2300e": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "bc9cbda404a969eff928": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "beaaa89621350de59e3c": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "c23ba6f9af3028a10612": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "c6aeba4e6a35b4af2b1b": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "d435b03a57d585b8c4bb": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "d46caa3ccecb6fef6711": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "e87b651e5f0f6065b7f0": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "e9e991f529c72167ecd9": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "ebd200c5cb8e928557c9": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "f59fb7fbc1b3804740bb": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "fcb00b777f38f3011318": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

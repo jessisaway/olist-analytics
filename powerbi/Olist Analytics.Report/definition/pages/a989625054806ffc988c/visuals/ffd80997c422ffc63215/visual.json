@@ -283,6 +283,11 @@
         ],
         "isDefaultSort": false
       }
+    },
+    "syncGroup": {
+      "groupName": "Olist-uf",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

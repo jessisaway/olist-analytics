@@ -537,6 +537,20 @@
               },
               "queryRef": "fct_orders.Variação mensal do valor vendido",
               "nativeQueryRef": "Variação mensal do valor vendido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Mês comparável"
+                }
+              },
+              "queryRef": "fct_orders.Mês comparável",
+              "nativeQueryRef": "Mês comparável"
             }
           ]
         }

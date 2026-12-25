@@ -665,6 +665,34 @@
               },
               "queryRef": "fct_order_reviews.Nota média por faixa de atraso",
               "nativeQueryRef": "Nota média por faixa de atraso"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_reviews"
+                    }
+                  },
+                  "Property": "Cobertura por faixa de atraso"
+                }
+              },
+              "queryRef": "fct_order_reviews.Cobertura por faixa de atraso",
+              "nativeQueryRef": "Cobertura por faixa de atraso"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_reviews"
+                    }
+                  },
+                  "Property": "Pedidos avaliados por faixa de atraso"
+                }
+              },
+              "queryRef": "fct_order_reviews.Pedidos avaliados por faixa de atraso",
+              "nativeQueryRef": "Pedidos avaliados por faixa de atraso"
             }
           ]
         }

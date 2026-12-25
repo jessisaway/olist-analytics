@@ -425,6 +425,34 @@
               },
               "queryRef": "fct_orders.Participação da UF no valor vendido",
               "nativeQueryRef": "Participação da UF no valor vendido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_reviews"
+                    }
+                  },
+                  "Property": "Pedidos avaliados"
+                }
+              },
+              "queryRef": "fct_order_reviews.Pedidos avaliados",
+              "nativeQueryRef": "Pedidos avaliados"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_reviews"
+                    }
+                  },
+                  "Property": "Cobertura de avaliações"
+                }
+              },
+              "queryRef": "fct_order_reviews.Cobertura de avaliações",
+              "nativeQueryRef": "Cobertura de avaliações"
             }
           ]
         }
