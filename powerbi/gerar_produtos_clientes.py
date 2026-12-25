@@ -18,33 +18,40 @@ color = executive.color
 
 
 class ProductsPage(executive.ExecutivePage):
+    page_id = PAGE_ID
+    page_name = "Produtos e Clientes"
+    key_prefix = "produtos-clientes"
+    subtitle = "Explore categorias, recorrência e o perfil de compra dos clientes."
+    filter_context = "Compra e UF do cadastro · pedidos entregues"
+    active_y = 188
+
     def add(self, key, *args, **kwargs):
-        return super().add("produtos-clientes/" + key, *args, **kwargs)
+        return super().add(self.key_prefix + "/" + key, *args, **kwargs)
 
     def visual(self, key):
-        return self.visuals[executive.visual_id("produtos-clientes/" + key)]
+        return self.visuals[executive.visual_id(self.key_prefix + "/" + key)]
 
     def header(self):
         slicers = executive.header(self)
         for key, value in (
-            ("titulo-pagina", "Produtos e Clientes"),
-            ("subtitulo-pagina", "Explore categorias, recorrência e o perfil de compra dos clientes."),
-            ("contexto-segmentacoes", "Compra e UF do cadastro · pedidos entregues"),
+            ("titulo-pagina", self.page_name),
+            ("subtitulo-pagina", self.subtitle),
+            ("contexto-segmentacoes", self.filter_context),
         ):
             text = self.visual(key)["visual"]["objects"]["general"][0]["properties"]
             text["paragraphs"][0]["textRuns"][0]["value"] = value
-        self.visual("item-executiva-ativo")["position"]["y"] = 188
+        self.visual("item-executiva-ativo")["position"]["y"] = self.active_y
         return slicers
 
     def save(self, slicers, targets, sources):
         definition = executive.REPORT / "definition"
         pages_path = definition / "pages/pages.json"
         pages = executive.read(pages_path)
-        if PAGE_ID not in pages["pageOrder"]:
-            pages["pageOrder"].append(PAGE_ID)
+        if self.page_id not in pages["pageOrder"]:
+            pages["pageOrder"].append(self.page_id)
         original = executive.read(definition / "pages" / EXECUTIVE_ID / "page.json")
-        page_dir = definition / "pages" / PAGE_ID
-        original.update(name=PAGE_ID, displayName="Produtos e Clientes", visualInteractions=[
+        page_dir = definition / "pages" / self.page_id
+        original.update(name=self.page_id, displayName=self.page_name, visualInteractions=[
             {"source": source, "target": target, "type": "NoFilter"}
             for source in sources for target in (*slicers, *targets) if source != target
         ])
