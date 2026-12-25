@@ -150,6 +150,11 @@
           "name": "prazo.svg",
           "path": "prazo.svg",
           "type": "Image"
+        },
+        {
+          "name": "recolher.svg",
+          "path": "recolher.svg",
+          "type": "Image"
         }
       ]
     }

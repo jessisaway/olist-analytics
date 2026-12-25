@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "df1aee7a080334e9e909",
+      "displayName": "Visão Executiva",
+      "children": [
+        "f755cbf40aa96148c4b8",
+        "3b6d5e9ff0bd286d5723",
+        "19a8a0d7a8d049ec7ad6",
+        "c11b96c679b7d4863e77"
+      ]
+    },
+    {
+      "name": "b61cfb37c2ce4ab8bdda",
+      "displayName": "Produtos e Clientes",
+      "children": [
+        "3527b42bf987df3912cf",
+        "f425bea54c2b5f9c346c",
+        "11fb468bc476fab1be33",
+        "11c583229733c7f11d0c"
+      ]
+    },
+    {
+      "name": "3f9ef1d3684d050bbaf0",
+      "displayName": "Logística e Satisfação",
+      "children": [
+        "26ec413adfe175987f8b",
+        "6260acc6ea8b1c0e9422",
+        "a9481f4cb76733b0e2e1",
+        "b8de0fa800c8679f78e9"
+      ]
+    }
+  ]
+}

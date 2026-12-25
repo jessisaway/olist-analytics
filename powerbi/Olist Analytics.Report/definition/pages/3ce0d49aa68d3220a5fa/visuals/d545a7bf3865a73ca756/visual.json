@@ -283,6 +283,11 @@
         ],
         "isDefaultSort": false
       }
+    },
+    "syncGroup": {
+      "groupName": "Olist-periodo",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   },
   "filterConfig": {

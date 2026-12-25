@@ -425,6 +425,34 @@
               },
               "queryRef": "dim_product.Posição da categoria por valor",
               "nativeQueryRef": "Posição da categoria por valor"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_product"
+                    }
+                  },
+                  "Property": "Posição da categoria por itens"
+                }
+              },
+              "queryRef": "dim_product.Posição da categoria por itens",
+              "nativeQueryRef": "Posição da categoria por itens"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_product"
+                    }
+                  },
+                  "Property": "Valor por pedido na categoria"
+                }
+              },
+              "queryRef": "dim_product.Valor por pedido na categoria",
+              "nativeQueryRef": "Valor por pedido na categoria"
             }
           ]
         }

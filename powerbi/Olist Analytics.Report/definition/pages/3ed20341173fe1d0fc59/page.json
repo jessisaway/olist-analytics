@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "3ed20341173fe1d0fc59",
+  "displayName": "Avaliações e distribuição das notas",
+  "displayOption": "ActualSize",
+  "width": 364,
+  "height": 310,
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "Pod",
+    "type": "Tooltip",
+    "parameters": []
+  }
+}

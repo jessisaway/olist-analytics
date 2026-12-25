@@ -291,6 +291,80 @@
               "nativeQueryRef": "Taxa de recorrência observada"
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "Clientes únicos"
+                }
+              },
+              "queryRef": "dim_customer.Clientes únicos",
+              "nativeQueryRef": "Clientes únicos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "Clientes com uma compra"
+                }
+              },
+              "queryRef": "dim_customer.Clientes com uma compra",
+              "nativeQueryRef": "Clientes com uma compra"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "Clientes recorrentes"
+                }
+              },
+              "queryRef": "dim_customer.Clientes recorrentes",
+              "nativeQueryRef": "Clientes recorrentes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "Frequência média de compra"
+                }
+              },
+              "queryRef": "dim_customer.Frequência média de compra",
+              "nativeQueryRef": "Frequência média de compra"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "Valor de produtos por cliente"
+                }
+              },
+              "queryRef": "dim_customer.Valor de produtos por cliente",
+              "nativeQueryRef": "Valor de produtos por cliente"
+            }
+          ]
         }
       }
     }

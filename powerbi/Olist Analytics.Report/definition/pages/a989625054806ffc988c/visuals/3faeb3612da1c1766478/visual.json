@@ -323,6 +323,24 @@
               "nativeQueryRef": "Participação das demais categorias"
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Valor vendido dos produtos"
+                }
+              },
+              "queryRef": "fct_orders.Valor vendido dos produtos",
+              "nativeQueryRef": "Valor vendido dos produtos"
+            }
+          ]
         }
       }
     }

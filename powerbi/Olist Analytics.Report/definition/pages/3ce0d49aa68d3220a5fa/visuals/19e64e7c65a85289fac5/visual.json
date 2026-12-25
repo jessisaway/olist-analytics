@@ -468,6 +468,34 @@
               },
               "queryRef": "fct_orders.Prazo P95",
               "nativeQueryRef": "Prazo P95"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Cobertura de classificação das entregas"
+                }
+              },
+              "queryRef": "fct_orders.Cobertura de classificação das entregas",
+              "nativeQueryRef": "Cobertura de classificação das entregas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_orders"
+                    }
+                  },
+                  "Property": "Prazo médio de entrega"
+                }
+              },
+              "queryRef": "fct_orders.Prazo médio de entrega",
+              "nativeQueryRef": "Prazo médio de entrega"
             }
           ]
         }

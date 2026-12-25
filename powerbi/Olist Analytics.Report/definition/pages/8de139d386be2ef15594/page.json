@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "8de139d386be2ef15594",
+  "displayName": "Prazo de entrega",
+  "displayOption": "ActualSize",
+  "width": 364,
+  "height": 238,
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "Pod",
+    "type": "Tooltip",
+    "parameters": []
+  }
+}
